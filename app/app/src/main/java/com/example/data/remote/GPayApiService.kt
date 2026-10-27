@@ -82,4 +82,10 @@ interface GPayApiService {
         @Body request: Map<String, @JvmSuppressWildcards Any>,
         @Header("Authorization") authHeader: String? = null
     ): Response<ResponseBody>
+
+    @POST("/api/feedback")
+    suspend fun submitFeedback(
+        @Body request: Map<String, @JvmSuppressWildcards Any>,
+        @Header("Authorization") authHeader: String? = null
+    ): Response<ResponseBody>
 }

@@ -70,22 +70,88 @@ def init_db():
         timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_pin_attempts_acc_time ON pin_attempts (account_id, timestamp)")
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS shadow_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transaction_id TEXT NOT NULL,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        live_model_version TEXT NOT NULL,
+        live_decision TEXT NOT NULL,
+        live_risk_score REAL NOT NULL,
+        shadow_model_version TEXT NOT NULL,
+        shadow_decision TEXT NOT NULL,
+        shadow_risk_score REAL NOT NULL,
+        is_disagreement INTEGER NOT NULL
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_shadow_txn ON shadow_log (transaction_id)")
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS decision_audit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        transaction_id TEXT NOT NULL,
+        model_version TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        features_snapshot TEXT NOT NULL,
+        rule_hits TEXT NOT NULL,
+        scores TEXT NOT NULL,
+        final_decision TEXT NOT NULL,
+        action TEXT NOT NULL,
+        degraded_mode INTEGER NOT NULL,
+        latency_ms REAL NOT NULL
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_audit_txn ON decision_audit (transaction_id)")
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS feedback_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transaction_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        verdict TEXT NOT NULL,
+        note TEXT,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_feedback_txn ON feedback_log (transaction_id)")
+
     conn.commit()
     conn.close()
 
 # Auto-initialize fresh database schema upon first import
 init_db()
 
+import bcrypt
+
+def hash_pin(raw_pin: str) -> str:
+    """Hash raw PIN securely using bcrypt."""
+    salt = bcrypt.gensalt(rounds=10)
+    return bcrypt.hashpw(str(raw_pin).strip().encode("utf-8"), salt).decode("utf-8")
+
+def verify_pin(raw_pin: str, stored_pin: str) -> bool:
+    """Verify raw PIN against stored hash or fallback to legacy plain text (auto-upgrade compatible)."""
+    if not stored_pin:
+        return False
+    stored_str = str(stored_pin).strip()
+    raw_str = str(raw_pin).strip()
+    if stored_str.startswith("$2b$") or stored_str.startswith("$2a$"):
+        try:
+            return bcrypt.checkpw(raw_str.encode("utf-8"), stored_str.encode("utf-8"))
+        except Exception:
+            return False
+    return raw_str == stored_str
+
 def create_account(username: str, full_name: str, upi_id: str, pin: str, balance: float = 10000.0, is_evil: int = 0, email: Optional[str] = None) -> bool:
     email = email or f"{username.lower()}@nexuspay.local"
     conn = get_connection()
     cursor = conn.cursor()
+    hashed = hash_pin(pin)
     try:
         cursor.execute("""
         INSERT INTO accounts (username, full_name, email, upi_id, pin, balance, is_evil)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (username, full_name, email, upi_id, pin, balance, is_evil))
+        """, (username, full_name, email, upi_id, hashed, balance, is_evil))
         conn.commit()
         return True
     except sqlite3.IntegrityError as e:
@@ -133,7 +199,8 @@ def update_pin(identifier: str, new_pin: str) -> bool:
     if not acc:
         conn.close()
         return False
-    cursor.execute("UPDATE accounts SET pin = ? WHERE id = ?", (new_pin, acc["id"]))
+    hashed = hash_pin(new_pin)
+    cursor.execute("UPDATE accounts SET pin = ? WHERE id = ?", (hashed, acc["id"]))
     conn.commit()
     conn.close()
     return True
@@ -157,6 +224,69 @@ def record_pin_attempt(account_id: str, success: bool):
     INSERT INTO pin_attempts (account_id, success)
     VALUES (?, ?)
     """, (account_id, 1 if success else 0))
+    conn.commit()
+    conn.close()
+
+def record_decision_audit(audit_data: dict):
+    """Append-only audit trail logging for model decisions (strictly scrubbed of PINs)."""
+    import json
+    conn = get_connection()
+    cursor = conn.cursor()
+    features_clean = dict(audit_data.get("features_snapshot", {}))
+    # Double security assertion: never store raw pins or credentials
+    features_clean.pop("pin", None)
+    cursor.execute("""
+    INSERT INTO decision_audit (
+        transaction_id, model_version, schema_version,
+        features_snapshot, rule_hits, scores, final_decision,
+        action, degraded_mode, latency_ms
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        audit_data["transaction_id"],
+        audit_data.get("model_version", "unknown"),
+        audit_data.get("schema_version", "3.0.0"),
+        json.dumps(features_clean),
+        json.dumps(audit_data.get("rule_hits", [])),
+        json.dumps(audit_data.get("scores", {})),
+        audit_data["final_decision"],
+        audit_data.get("action", "NONE"),
+        1 if audit_data.get("degraded_mode") else 0,
+        float(audit_data.get("latency_ms", 0.0))
+    ))
+    conn.commit()
+    conn.close()
+
+def record_shadow_evaluation(shadow_data: dict):
+    """Log shadow model inferences silently alongside live model evaluations."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+    INSERT INTO shadow_log (
+        transaction_id, live_model_version, live_decision, live_risk_score,
+        shadow_model_version, shadow_decision, shadow_risk_score, is_disagreement
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        shadow_data["transaction_id"],
+        shadow_data["live_model_version"],
+        shadow_data["live_decision"],
+        float(shadow_data["live_risk_score"]),
+        shadow_data["shadow_model_version"],
+        shadow_data["shadow_decision"],
+        float(shadow_data["shadow_risk_score"]),
+        1 if shadow_data.get("is_disagreement", False) else 0
+    ))
+    conn.commit()
+    conn.close()
+
+def record_user_feedback(transaction_id: str, user_id: str, verdict: str, note: Optional[str] = None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+    INSERT INTO feedback_log (transaction_id, user_id, verdict, note)
+    VALUES (?, ?, ?, ?)
+    """, (transaction_id, user_id, verdict, note))
     conn.commit()
     conn.close()
 

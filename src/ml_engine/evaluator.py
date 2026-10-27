@@ -41,16 +41,20 @@ def _resolve_model_path(version: str = "v1"):
 MODEL_PATH = _resolve_model_path(MODEL_VERSION)
 
 class RiskScoringEngine:
-    def __init__(self, version: Optional[str] = None):
-        self.version = (version or MODEL_VERSION).lower()
-        resolved_path = _resolve_model_path(self.version)
-        if not os.path.exists(resolved_path):
-            # Fallback to v1 if v2 requested but not present
-            if self.version == "v2":
-                self.version = "v1"
-                resolved_path = _resolve_model_path("v1")
+    def __init__(self, version: Optional[str] = None, model_path: Optional[str] = None):
+        if model_path and os.path.exists(model_path):
+            resolved_path = os.path.abspath(model_path)
+            self.version = version or os.path.basename(model_path).replace(".joblib", "").replace(".pkl", "")
+        else:
+            self.version = (version or MODEL_VERSION).lower()
+            resolved_path = _resolve_model_path(self.version)
             if not os.path.exists(resolved_path):
-                raise FileNotFoundError(f"Model file not found at {resolved_path}. Run train.py first.")
+                # Fallback to v1 if v2 requested but not present
+                if self.version == "v2":
+                    self.version = "v1"
+                    resolved_path = _resolve_model_path("v1")
+                if not os.path.exists(resolved_path):
+                    raise FileNotFoundError(f"Model file not found at {resolved_path}. Run train.py first.")
         
         # Hard Rule 12: Cryptographic SHA-256 integrity check before loading
         verify_model_integrity(resolved_path)

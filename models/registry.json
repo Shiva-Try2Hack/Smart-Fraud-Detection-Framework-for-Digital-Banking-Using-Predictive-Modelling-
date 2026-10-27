@@ -1,0 +1,106 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-10-27T19:11:38.070831",
+  "models": [
+    {
+      "version": "3.0.0",
+      "model_path": "src/models/fraud_model_v2.joblib",
+      "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
+      "status": "candidate",
+      "schema_version": "3.0.0",
+      "created_at": "2026-10-27T19:03:12.118387",
+      "approved_by": "Test Setup",
+      "metrics": {
+        "pr_auc": 0.9984,
+        "mule_detection_rate": 1.0,
+        "merchant_fpr": 0.0
+      },
+      "description": "Phase 4 Device Telemetry & Graph Mule Behavioral Random Forest",
+      "retired_at": "2026-10-27T19:07:39.906857",
+      "promoted_at": "2026-10-27T19:08:52.141869"
+    },
+    {
+      "version": "3.2.0-test",
+      "model_path": "src/models/fraud_model_v2.joblib",
+      "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
+      "status": "retired",
+      "schema_version": "3.0.0",
+      "created_at": "2026-10-27T19:08:51.953025",
+      "created_by": "Tester",
+      "approved_by": "Chief Risk Officer",
+      "metrics": {
+        "pr_auc": 0.999
+      },
+      "description": "Candidate model for testing",
+      "promoted_at": "2026-10-27T19:08:51.962247",
+      "retired_at": "2026-10-27T19:08:51.968637"
+    },
+    {
+      "version": "3.1.0",
+      "model_path": "src/models/fraud_model_v3_1_0.joblib",
+      "sha256": "7ddcd611fb5f408d8dee451ec137e793facf13b2e1ecedf8d2062bda47291788",
+      "status": "live",
+      "schema_version": "3.0.0",
+      "created_at": "2026-10-27T19:11:37.293638",
+      "created_by": "Ops Demo Automation",
+      "approved_by": "HeadOfFraudOps",
+      "metrics": {
+        "model_name": "Candidate 3.1.0",
+        "roc_auc": 1.0,
+        "pr_auc": 0.9984,
+        "brier_score": 0.0,
+        "blocked_metrics": {
+          "threshold": 0.75,
+          "precision": 1.0,
+          "recall": 0.9118,
+          "f1": 0.9538,
+          "confusion_matrix": [
+            [
+              27271,
+              0
+            ],
+            [
+              3,
+              31
+            ]
+          ]
+        },
+        "flagged_metrics": {
+          "threshold": 0.4,
+          "precision": 0.9444,
+          "recall": 1.0,
+          "f1": 0.9714,
+          "confusion_matrix": [
+            [
+              27269,
+              2
+            ],
+            [
+              0,
+              34
+            ]
+          ]
+        },
+        "recall_at_fixed_fpr": {
+          "recall_at_fpr_1_pct": 1.0,
+          "recall_at_fpr_0.1_pct": 1.0,
+          "recall_at_fpr_0.01_pct": 1.0
+        },
+        "precision_at_top_k": {
+          "precision_at_100": 0.34,
+          "precision_at_500": 0.068,
+          "precision_at_1000": 0.034
+        },
+        "monetary": {
+          "total_fraud_inr": 695942.3,
+          "blocked_fraud_inr": 649759.9700000002,
+          "missed_fraud_inr": 46182.32999999984,
+          "intercepted_or_flagged_inr": 695942.3,
+          "money_catch_rate": 0.9336
+        }
+      },
+      "description": "Automated retraining incorporating 4 newly confirmed feedback labels",
+      "promoted_at": "2026-10-27T19:11:38.069315"
+    }
+  ]
+}

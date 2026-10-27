@@ -649,6 +649,29 @@ class GPayRepository(private val context: Context) {
     }
 
     /**
+     * Submits user feedback/report for a transaction (`POST /api/feedback`).
+     */
+    suspend fun submitFeedback(transactionId: String, userId: String, verdict: String, note: String? = null): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            val payload = mutableMapOf<String, Any>(
+                "transaction_id" to transactionId,
+                "user_id" to userId,
+                "verdict" to verdict
+            )
+            note?.let { payload["note"] = it }
+            val response = apiService.submitFeedback(payload)
+            val rawBody = response.body()?.string() ?: response.errorBody()?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val errMsg = extractErrorMessage(rawBody, "Failed to submit report (HTTP ${response.code()})")
+                return@withContext Result.failure(Exception(errMsg))
+            }
+            Result.success("Feedback submitted successfully")
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
      * Uploads Base64 profile picture to server (`POST /api/accounts/{identifier}/profile-image`).
      */
     suspend fun uploadProfileImage(identifier: String, imageBase64: String): Result<Boolean> = withContext(Dispatchers.IO) {

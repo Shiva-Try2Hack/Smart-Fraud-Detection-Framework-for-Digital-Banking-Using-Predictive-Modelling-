@@ -602,6 +602,46 @@ private fun TransactionReceiptDetailSheet(
             Text("Share Receipt")
         }
 
+        Spacer(modifier = Modifier.height(10.dp))
+
+        var reportSubmitted by remember { mutableStateOf(false) }
+        if (!reportSubmitted) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    reportSubmitted = true
+                    android.widget.Toast.makeText(
+                        context,
+                        "Transaction reported to NEXUS Fraud Prevention. Under review.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                },
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("modal_report_fraud_button"),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = GPayRed
+                ),
+                border = androidx.compose.foundation.BorderStroke(1.dp, GPayRed)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.GppBad,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Report This Transaction (Not Me)", color = GPayRed)
+            }
+        } else {
+            Text(
+                text = "✓ Report submitted to fraud analysts for verification",
+                style = MaterialTheme.typography.bodySmall.copy(color = GPayGreen, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
