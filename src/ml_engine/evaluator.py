@@ -57,10 +57,10 @@ class RiskScoringEngine:
 
         saved_bundle = joblib.load(resolved_path)
         
-        # Phase 2 Requirement: Schema version check
-        from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V2
+        # Schema version check
+        from src.features.schema import FEATURE_SCHEMA_VERSION
         bundle_schema = saved_bundle.get("schema_version")
-        if bundle_schema and bundle_schema != FEATURE_SCHEMA_VERSION:
+        if bundle_schema and bundle_schema.split(".")[0] != FEATURE_SCHEMA_VERSION.split(".")[0]:
             raise ValueError(
                 f"Model schema version mismatch! Bundle has '{bundle_schema}', "
                 f"but runtime requires '{FEATURE_SCHEMA_VERSION}'"

@@ -112,6 +112,51 @@ class DecisionLayer:
                 "severity": "HIGH"
             })
 
+        # --- Phase 4 Device Signals Evaluation ---
+        device_sig = payload.get("device_signals", {}) or {}
+        if device_sig.get("remote_access_app_detected"):
+            reasons.append({
+                "code": "REMOTE_ACCESS_ACTIVE",
+                "message": "Payment Intercepted: Payment started while a remote-access app was active",
+                "severity": "CRITICAL"
+            })
+
+        if device_sig.get("screen_sharing_active"):
+            reasons.append({
+                "code": "SCREEN_SHARING_ACTIVE",
+                "message": "Screen Sharing Alert: Active display projection/mirroring detected during payment entry",
+                "severity": "HIGH"
+            })
+
+        if device_sig.get("is_rooted_or_emulator"):
+            reasons.append({
+                "code": "UNTRUSTED_ENVIRONMENT",
+                "message": "Device Security Flag: Payment executed from rooted environment or emulator",
+                "severity": "MEDIUM"
+            })
+
+        if device_sig.get("sim_changed_recently"):
+            reasons.append({
+                "code": "SIM_SWAP_RISK",
+                "message": "SIM Swap Warning: Telephony SIM card changed within the last 48 hours",
+                "severity": "HIGH"
+            })
+
+        # --- Phase 4 Graph Mule Score Evaluation ---
+        mule_score = float(user_behavior.get("mule_score", 0.0) or payload.get("mule_score", 0.0))
+        if mule_score >= 0.70:
+            reasons.append({
+                "code": "MULE_SYNDICATE_DETECTED",
+                "message": f"Mule Ring Defense: Destination account flagged with high mule confidence ({mule_score*100:.1f}%)",
+                "severity": "CRITICAL"
+            })
+        elif mule_score >= 0.40:
+            reasons.append({
+                "code": "SUSPICIOUS_MULE_FLOW",
+                "message": f"Suspicious Flow: Destination account exhibits abnormal rapid pass-through or multiple senders",
+                "severity": "HIGH"
+            })
+
         return reasons, is_hard_block, bool(payload.get("degraded_mode", False))
 
     def evaluate_scam_warning(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:

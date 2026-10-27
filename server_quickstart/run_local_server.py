@@ -31,6 +31,18 @@ class PaymentRequest(BaseModel):
     transaction_type: str = Field("TRANSFER", description="TRANSFER, PAYMENT, CASH_OUT, CASH_IN, DEBIT")
     amount: float = Field(..., gt=0, description="Amount in INR")
     pin: Optional[str] = Field(None, description="UPI/Bank PIN for verification")
+    # Phase 4 Additive Device & Session Telemetry (all optional, backward-compatible)
+    device_id: Optional[str] = Field(None, description="Per-install pseudorandom device UUID")
+    is_new_device: Optional[bool] = Field(False, description="Device seen for first time for this account")
+    is_rooted_or_emulator: Optional[bool] = Field(False, description="Root or emulator indicators present")
+    remote_access_app_detected: Optional[bool] = Field(False, description="AnyDesk, TeamViewer, etc. detected")
+    sim_changed_recently: Optional[bool] = Field(False, description="SIM swap within 48 hours")
+    screen_sharing_active: Optional[bool] = Field(False, description="Active MediaProjection or mirror session")
+    call_in_progress: Optional[bool] = Field(False, description="Voice call active during payment")
+    coarse_location: Optional[str] = Field(None, description="City-level location")
+    app_version: Optional[str] = Field(None, description="Client app version")
+    session_age_seconds: Optional[int] = Field(None, description="Duration of active login session")
+    login_method: Optional[str] = Field(None, description="PASSWORD, PIN, BIOMETRIC")
 
 class PaymentResponse(BaseModel):
     transaction_id: str
@@ -136,12 +148,27 @@ def process_payment(payload: PaymentRequest):
     finally:
         conn.close()
 
+    device_signals = {
+        "device_id": payload.device_id,
+        "is_new_device": payload.is_new_device,
+        "is_rooted_or_emulator": payload.is_rooted_or_emulator,
+        "remote_access_app_detected": payload.remote_access_app_detected,
+        "sim_changed_recently": payload.sim_changed_recently,
+        "screen_sharing_active": payload.screen_sharing_active,
+        "call_in_progress": payload.call_in_progress,
+        "coarse_location": payload.coarse_location,
+        "app_version": payload.app_version,
+        "session_age_seconds": payload.session_age_seconds,
+        "login_method": payload.login_method
+    }
+
     eval_payload = {
         "transaction_type": payload.transaction_type,
         "amount": payload.amount,
         "sender_current_balance": sender_bal,
         "receiver_current_balance": receiver_bal,
-        "user_behavior": user_behavior
+        "user_behavior": user_behavior,
+        "device_signals": device_signals
     }
     eval_result = evaluator.evaluate_transaction(eval_payload)
 

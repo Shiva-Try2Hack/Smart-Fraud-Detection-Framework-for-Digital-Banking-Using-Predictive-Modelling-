@@ -108,9 +108,18 @@ def engineer_single_payload(payload: Dict[str, Any], feature_cols: List[str]) ->
     if isinstance(user_behavior, dict):
         full_dict.update(user_behavior)
 
+    # If payload contains device signals (Phase 4), incorporate them
+    device_signals = payload.get("device_signals", {})
+    if isinstance(device_signals, dict):
+        for k, v in device_signals.items():
+            if isinstance(v, bool):
+                full_dict[k] = 1.0 if v else 0.0
+            elif isinstance(v, (int, float)):
+                full_dict[k] = float(v)
+
     # Sensible defaults for behavioral features if model v2 expects them but user is cold-start
-    from src.features.schema import USER_BEHAVIOR_FEATURES
-    for b_feat in USER_BEHAVIOR_FEATURES:
+    from src.features.schema import USER_BEHAVIOR_FEATURES, DEVICE_SESSION_FEATURES
+    for b_feat in USER_BEHAVIOR_FEATURES + DEVICE_SESSION_FEATURES:
         if b_feat not in full_dict:
             if b_feat in ["avg_amount_30d", "max_amount_30d"]:
                 full_dict[b_feat] = amount

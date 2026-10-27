@@ -12,6 +12,17 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Privacy-first: Specific remote-access package queries (Hard Rule: No QUERY_ALL_PACKAGES) -->
+    <queries>
+        <package android:name="com.anydesk.anydeskandroid" />
+        <package android:name="com.teamviewer.teamviewer.market.mobile" />
+        <package android:name="com.teamviewer.host.market" />
+        <package android:name="com.splashtop.remote.pad.v2" />
+        <package android:name="com.zoho.assist" />
+        <package android:name="com.ammyy.remote" />
+    </queries>
 
     <uses-feature
         android:name="android.hardware.camera"

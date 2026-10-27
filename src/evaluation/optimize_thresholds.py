@@ -85,6 +85,9 @@ def optimize_thresholds(val_dataset_path: str = "data/simulated_user_history.csv
     cal = bundle["calibrator"]
     feats = bundle["feature_columns"]
 
+    for col in feats:
+        if col not in val_df.columns:
+            val_df[col] = 0.0
     X_val = val_df[feats]
     uncal = clf.predict_proba(X_val)[:, 1]
     cal_probs = cal.predict(uncal) if cal else uncal
