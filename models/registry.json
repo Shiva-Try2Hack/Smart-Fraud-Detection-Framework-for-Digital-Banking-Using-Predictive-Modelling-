@@ -1,12 +1,12 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-10-27T19:11:38.070831",
+  "last_updated": "2026-10-27T19:17:36.230253",
   "models": [
     {
       "version": "3.0.0",
       "model_path": "src/models/fraud_model_v2.joblib",
       "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
-      "status": "candidate",
+      "status": "shadow",
       "schema_version": "3.0.0",
       "created_at": "2026-10-27T19:03:12.118387",
       "approved_by": "Test Setup",
@@ -17,29 +17,13 @@
       },
       "description": "Phase 4 Device Telemetry & Graph Mule Behavioral Random Forest",
       "retired_at": "2026-10-27T19:07:39.906857",
-      "promoted_at": "2026-10-27T19:08:52.141869"
-    },
-    {
-      "version": "3.2.0-test",
-      "model_path": "src/models/fraud_model_v2.joblib",
-      "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
-      "status": "retired",
-      "schema_version": "3.0.0",
-      "created_at": "2026-10-27T19:08:51.953025",
-      "created_by": "Tester",
-      "approved_by": "Chief Risk Officer",
-      "metrics": {
-        "pr_auc": 0.999
-      },
-      "description": "Candidate model for testing",
-      "promoted_at": "2026-10-27T19:08:51.962247",
-      "retired_at": "2026-10-27T19:08:51.968637"
+      "promoted_at": "2026-10-27T19:17:36.230253"
     },
     {
       "version": "3.1.0",
       "model_path": "src/models/fraud_model_v3_1_0.joblib",
       "sha256": "7ddcd611fb5f408d8dee451ec137e793facf13b2e1ecedf8d2062bda47291788",
-      "status": "live",
+      "status": "retired",
       "schema_version": "3.0.0",
       "created_at": "2026-10-27T19:11:37.293638",
       "created_by": "Ops Demo Automation",
@@ -100,7 +84,24 @@
         }
       },
       "description": "Automated retraining incorporating 4 newly confirmed feedback labels",
-      "promoted_at": "2026-10-27T19:11:38.069315"
+      "promoted_at": "2026-10-27T19:11:38.069315",
+      "retired_at": "2026-10-27T19:17:36.050921"
+    },
+    {
+      "version": "3.2.0-test",
+      "model_path": "src/models/fraud_model_v2.joblib",
+      "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
+      "status": "retired",
+      "schema_version": "3.0.0",
+      "created_at": "2026-10-27T19:17:36.039951",
+      "created_by": "Tester",
+      "approved_by": "Chief Risk Officer",
+      "metrics": {
+        "pr_auc": 0.999
+      },
+      "description": "Candidate model for testing",
+      "promoted_at": "2026-10-27T19:17:36.050921",
+      "retired_at": "2026-10-27T19:17:36.058686"
     }
   ]
 }
