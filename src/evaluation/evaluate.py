@@ -10,9 +10,7 @@ Calculates:
 - Generates PR curve, ROC curve, and calibration plots
 """
 import os
-import json
 import numpy as np
-import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -34,13 +32,13 @@ def evaluate_fraud_model(
 ) -> Dict[str, Any]:
     y_true = np.asarray(y_true, dtype=int)
     y_prob = np.asarray(y_prob, dtype=float)
-    
+
     # ROC-AUC & PR-AUC
     try:
         roc_auc = float(roc_auc_score(y_true, y_prob))
     except Exception:
         roc_auc = 0.0
-        
+
     precisions, recalls, pr_thresholds = precision_recall_curve(y_true, y_prob)
     pr_auc = float(auc(recalls, precisions))
 
@@ -89,11 +87,11 @@ def evaluate_fraud_model(
         amounts = np.asarray(amounts, dtype=float)
         fraud_mask = (y_true == 1)
         total_fraud_money = float(np.sum(amounts[fraud_mask]))
-        
+
         caught_mask = fraud_mask & (y_pred_blocked == 1)
         money_caught = float(np.sum(amounts[caught_mask]))
         money_missed = total_fraud_money - money_caught
-        
+
         # Intercepted under FLAGGED or BLOCKED
         flagged_or_blocked = fraud_mask & (y_pred_flagged == 1)
         money_intercepted = float(np.sum(amounts[flagged_or_blocked]))
@@ -145,10 +143,10 @@ def plot_curves(
     output_dir: str = "reports"
 ):
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # PR Curve & ROC Curve
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    
+
     # 1. ROC
     ax_roc = axes[0]
     ax_roc.plot([0, 1], [0, 1], "k--", label="Chance (AUC = 0.50)")
@@ -196,22 +194,22 @@ def plot_calibration(
 ):
     os.makedirs(output_dir, exist_ok=True)
     fig, ax = plt.subplots(figsize=(7, 6))
-    
+
     # Perfectly calibrated
     ax.plot([0, 1], [0, 1], "k:", label="Perfectly calibrated")
-    
+
     prob_true_uncal, prob_pred_uncal = calibration_curve(y_true, uncalibrated_prob, n_bins=10)
     ax.plot(prob_pred_uncal, prob_true_uncal, "s-", label="Uncalibrated Model", color="crimson")
-    
+
     prob_true_cal, prob_pred_cal = calibration_curve(y_true, calibrated_prob, n_bins=10)
     ax.plot(prob_pred_cal, prob_true_cal, "o-", label="Isotonic Calibrated Model", color="dodgerblue")
-    
+
     ax.set_title("Probability Calibration Curve")
     ax.set_xlabel("Mean predicted probability")
     ax.set_ylabel("Fraction of positives")
     ax.legend(loc="lower right")
     ax.grid(True, alpha=0.3)
-    
+
     cal_path = os.path.join(output_dir, "calibration_curve.png")
     plt.savefig(cal_path, dpi=200)
     plt.close()

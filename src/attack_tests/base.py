@@ -5,8 +5,7 @@ Creates realistic user accounts, transaction histories, and executes simulated a
 import os
 import sys
 import uuid
-import time
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -16,8 +15,7 @@ from server_quickstart.run_local_server import app
 from server_quickstart.local_manager import (
     create_account,
     get_account,
-    get_connection,
-    record_transaction
+    get_connection
 )
 
 client = TestClient(app)
@@ -92,7 +90,7 @@ def determine_intercepting_layer(res_data: Dict[str, Any]) -> str:
         return "NONE"
 
     reasons = " ".join(res_data.get("reasons", [])).lower()
-    
+
     # Layer 1: Rule Engine
     if any(k in reasons for k in ["insufficient funds", "95% of total balance", "limit exceeded", "multiple transfers draining over 70%"]):
         return "RULES"

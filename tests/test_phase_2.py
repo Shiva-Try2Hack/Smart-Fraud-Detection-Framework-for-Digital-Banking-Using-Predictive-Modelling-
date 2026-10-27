@@ -10,21 +10,19 @@ Unit and Integration Tests for Phase 2:
 import os
 import sys
 import pytest
-import sqlite3
 import numpy as np
 from datetime import datetime, timedelta
 from sklearn.ensemble import RandomForestClassifier
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V2, BASE_FEATURES_V1
 from src.features.user_features import compute_user_behavior_from_history, get_user_behavior_features_db
 from src.ml_engine.evaluator import RiskScoringEngine
-from server_quickstart.local_manager import get_connection, record_transaction, record_pin_attempt
+from server_quickstart.local_manager import get_connection
 
 def test_no_future_data_leakage():
     """Proves that a transaction evaluated at time T NEVER accesses records at time >= T."""
     t_ref = datetime(2026, 3, 15, 12, 0, 0)
-    
+
     # Create events: past, exact boundary, and future
     past_event = {"amount": 500.0, "receiver_id": "rx1", "timestamp": t_ref - timedelta(minutes=5)}
     boundary_event = {"amount": 999.0, "receiver_id": "rx1", "timestamp": t_ref}
@@ -32,7 +30,7 @@ def test_no_future_data_leakage():
 
     # Pass strictly past items
     history_allowed = [past_event]
-    
+
     features = compute_user_behavior_from_history(
         sender_id="user_alice",
         receiver_id="rx1",
@@ -50,7 +48,7 @@ def test_no_future_data_leakage():
 def test_velocity_windows_at_exact_boundaries():
     """Verify 1-minute, 1-hour, and 24-hour windows correctly capture boundary transactions."""
     t_cur = datetime(2026, 4, 1, 10, 0, 0)
-    
+
     past_txns = [
         {"amount": 100.0, "receiver_id": "r", "timestamp": t_cur - timedelta(seconds=30)},    # in 1m, 1h, 24h
         {"amount": 200.0, "receiver_id": "r", "timestamp": t_cur - timedelta(minutes=30)},   # in 1h, 24h
@@ -102,10 +100,10 @@ def test_schema_version_mismatch_rejected(tmp_path):
         "classifier": RandomForestClassifier(n_estimators=2, max_depth=2).fit([[0]], [0]),
         "feature_columns": ["type_code"]
     }
-    
+
     bad_model_file = tmp_path / "bad_schema_model.joblib"
     joblib.dump(fake_model_bundle, str(bad_model_file))
-    
+
     # Create sidecar hash
     from src.ml_engine.integrity import compute_file_sha256
     h = compute_file_sha256(str(bad_model_file))
@@ -133,7 +131,7 @@ def test_db_user_feature_query_latency():
         _ = get_user_behavior_features_db(conn, "bench_user@testbank", "merchant@testbank", 500.0)
         t1 = time.perf_counter()
         times.append((t1 - t0) * 1000.0)
-    
+
     p95 = np.percentile(times, 95)
     assert p95 < 5.0, f"Expected DB feature fetch < 5 ms, got p95={p95:.2f} ms"
 

@@ -8,7 +8,6 @@ Phase 1 Unit Tests for NEXUS Pay:
 """
 import os
 import sys
-import copy
 import pytest
 import numpy as np
 import pandas as pd
@@ -18,7 +17,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from server_quickstart.run_local_server import app
 from src.ml_engine.evaluator import RiskScoringEngine
 from src.ml_engine.features import engineer_features_df, engineer_single_payload, ALL_11_FEATURES
-from src.ml_engine.integrity import verify_model_integrity, compute_file_sha256
+from src.ml_engine.integrity import verify_model_integrity
 
 client = TestClient(app)
 
@@ -63,11 +62,11 @@ def test_api_contract_unchanged():
     })
     assert response.status_code == 200
     data = response.json()
-    
+
     # Core fields required by Android GPayRepository / PaymentSheetScreen
     for required_key in ["transaction_id", "sender_id", "receiver_id", "amount", "status", "risk_score", "risk_level", "reasons"]:
         assert required_key in data, f"Missing required response field '{required_key}'"
-    
+
     assert data["status"] in ["APPROVED", "FLAGGED", "BLOCKED"]
     assert isinstance(data["risk_score"], float)
     assert isinstance(data["reasons"], list)
@@ -75,7 +74,7 @@ def test_api_contract_unchanged():
 def test_reason_codes_always_present_for_flagged_and_blocked():
     """Verify that any FLAGGED or BLOCKED decision provides human-readable explanations."""
     engine = RiskScoringEngine()
-    
+
     # Trigger BLOCKED via insufficient balance
     blocked_res = engine.evaluate_transaction({
         "amount": 10000.0,
@@ -99,7 +98,7 @@ def test_sha256_integrity_rejects_tampered_model(tmp_path):
     """Verify cryptographic integrity checker raises ValueError if model bytes are altered."""
     fake_model = tmp_path / "tampered_model.joblib"
     fake_model.write_text("CORRUPTED_BYTES")
-    
+
     expected_hash = "0000000000000000000000000000000000000000000000000000000000000000"
     with pytest.raises(ValueError) as excinfo:
         verify_model_integrity(str(fake_model), expected_sha256=expected_hash)
@@ -109,7 +108,7 @@ def test_model_v1_and_v2_loadable():
     """Verify both baseline v1 model and newly rebuilt v2 bundle are loadable and evaluate transactions."""
     engine_v1 = RiskScoringEngine(version="v1")
     assert engine_v1.classifier is not None
-    
+
     engine_v2 = RiskScoringEngine(version="v2")
     assert engine_v2.classifier is not None
     assert engine_v2.calibrator is not None

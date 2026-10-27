@@ -24,9 +24,9 @@ def verify_model_integrity(model_path: str, expected_sha256: Optional[str] = Non
     """
     if not os.path.exists(model_path):
         raise FileNotFoundError(f"Model file does not exist: {model_path}")
-    
+
     actual_hash = compute_file_sha256(model_path)
-    
+
     # 1. Direct param
     if expected_sha256:
         if actual_hash.lower() != expected_sha256.lower():
@@ -36,7 +36,7 @@ def verify_model_integrity(model_path: str, expected_sha256: Optional[str] = Non
                 f"Actual:   {actual_hash}"
             )
         return True
-    
+
     # 2. Sidecar file
     sidecar_path = f"{model_path}.sha256"
     if os.path.exists(sidecar_path):
@@ -49,7 +49,7 @@ def verify_model_integrity(model_path: str, expected_sha256: Optional[str] = Non
                 f"Actual:   {actual_hash}"
             )
         return True
-    
+
     # Baseline legacy model fallback check
     LEGACY_HASH = "b8733e6a6f6d15a8eae5962862d6c52d972b0886ea013180563cdb0681ffda20"
     if os.path.basename(model_path) == "fraud_model.pkl":
@@ -60,5 +60,5 @@ def verify_model_integrity(model_path: str, expected_sha256: Optional[str] = Non
             f"Expected: {LEGACY_HASH}\n"
             f"Actual:   {actual_hash}"
         )
-        
+
     return True

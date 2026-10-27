@@ -13,29 +13,25 @@ import os
 import sys
 import json
 import pytest
-import sqlite3
 import numpy as np
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from server_quickstart.run_local_server import app, ADMIN_API_KEY
+from server_quickstart.run_local_server import app
 from server_quickstart.local_manager import (
     create_account,
     get_account,
     get_connection,
-    verify_pin,
-    hash_pin
+    verify_pin
 )
 from src.models.registry import (
     load_registry,
     register_candidate,
     promote_model,
-    set_shadow_model,
-    get_live_model,
-    get_shadow_model
+    set_shadow_model
 )
-from src.ml_engine.drift import calculate_psi, monitor_dataset_drift
+from src.ml_engine.drift import calculate_psi
 from scripts.export_audit_trail import export_audit_trail
 
 client = TestClient(app)

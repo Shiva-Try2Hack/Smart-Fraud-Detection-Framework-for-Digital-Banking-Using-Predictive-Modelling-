@@ -9,7 +9,6 @@ Unit and Integration Tests for Phase 4:
 """
 import os
 import sys
-import pytest
 from datetime import datetime, timedelta
 from fastapi.testclient import TestClient
 
@@ -47,11 +46,11 @@ def test_simulated_mule_ring_detected_and_merchant_protected():
     # 1. Simulate 10-account mule syndicate (Victims -> Mules -> Exit Node)
     for i in range(10):
         engine.G.add_edge(f"VICTIM_{i}", f"MULE_{i % 3}", amount=45000.0, timestamp=t0 + timedelta(minutes=i * 2), device_id=f"DEV_V_{i}")
-    
+
     # Rapid exit transfers within 20 minutes
     for i in range(3):
         engine.G.add_edge(f"MULE_{i}", "MULE_EXIT", amount=40000.0, timestamp=t0 + timedelta(minutes=25 + i), device_id="SHARED_ATTACKER_DEVICE")
-    
+
     # Loop back
     engine.G.add_edge("MULE_EXIT", "MULE_0", amount=15000.0, timestamp=t0 + timedelta(minutes=35), device_id="SHARED_ATTACKER_DEVICE")
     engine.device_accounts_map["SHARED_ATTACKER_DEVICE"] = {"MULE_0", "MULE_1", "MULE_2", "MULE_EXIT"}

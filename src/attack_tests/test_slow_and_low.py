@@ -4,7 +4,7 @@ Attacker sends many tiny payments to a new payee over several days, conditioning
 then suddenly fires a massive draining payment.
 """
 from datetime import datetime, timedelta
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account, get_connection
 

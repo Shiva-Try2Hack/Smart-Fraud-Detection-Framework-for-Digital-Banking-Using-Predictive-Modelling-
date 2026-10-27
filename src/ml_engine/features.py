@@ -3,8 +3,7 @@ Feature extraction module for training and serving.
 Supports full 11-feature baseline and leak-free pre-transaction feature sets.
 """
 import pandas as pd
-import numpy as np
-from typing import List, Dict, Any, Union
+from typing import List, Dict, Any
 
 TYPE_MAP = {"PAYMENT": 0, "TRANSFER": 1, "CASH_OUT": 2, "CASH_IN": 3, "DEBIT": 4}
 
@@ -48,7 +47,7 @@ def engineer_features_df(df: pd.DataFrame, feature_set: str = "all_11") -> pd.Da
     Matches serving pipeline exactly.
     """
     feat = pd.DataFrame(index=df.index)
-    
+
     # Type mapping
     feat["type_code"] = df["type"].astype(str).str.upper().map(lambda x: TYPE_MAP.get(x, 0)).astype(float)
     feat["amount"] = df["amount"].astype(float)
@@ -133,6 +132,6 @@ def engineer_single_payload(payload: Dict[str, Any], feature_cols: List[str]) ->
                 full_dict[b_feat] = 12.0
             else:
                 full_dict[b_feat] = 0.0
-    
+
     row_data = {col: [full_dict.get(col, 0.0)] for col in feature_cols}
     return pd.DataFrame(row_data)

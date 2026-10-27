@@ -8,7 +8,6 @@ Generates reports/attack_report.md with ranked weaknesses and concrete recommend
 """
 import os
 import sys
-import json
 from datetime import datetime
 from typing import Dict, Any, List
 

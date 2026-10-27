@@ -15,13 +15,10 @@ import os
 import sys
 import json
 import yaml
-import time
 import subprocess
 import joblib
 import numpy as np
-import pandas as pd
 from datetime import datetime
-from typing import Dict, Any, Tuple
 
 # Models
 from sklearn.ensemble import RandomForestClassifier, IsolationForest
@@ -33,7 +30,7 @@ import xgboost as xgb
 # Project modules
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from src.data.load_paysim import load_paysim_dataset, time_based_split
-from src.ml_engine.features import engineer_features_df, ALL_11_FEATURES, NO_ERR_FEATURES, LEAK_FREE_PRE_TXN_FEATURES
+from src.ml_engine.features import engineer_features_df, ALL_11_FEATURES
 from src.evaluation.evaluate import evaluate_fraud_model, plot_curves, plot_calibration
 from src.ml_engine.integrity import compute_file_sha256
 
@@ -48,7 +45,7 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
     print("=" * 70)
     print("[NEXUS PAY] PHASE 1: EVALUATION & MODEL REBUILD")
     print("=" * 70)
-    
+
     with open(config_path, "r") as f:
         cfg = yaml.safe_load(f)
 
@@ -192,7 +189,7 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
 
     # Evaluate on Validation Split first!
     X_val_all = engineer_features_df(val_df, "all_11")
-    
+
     # Model 1: Random Forest
     rf_val_prob = rf_baseline.predict_proba(X_val_all)[:, 1]
     rf_val_metrics = evaluate_fraud_model(y_val, rf_val_prob, model_name="RandomForest")
@@ -257,12 +254,12 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
     print("\n[Step 8/10] Optimizing Operating Thresholds on Validation Set...")
     # Find blocked threshold to hit target precision (e.g. >= 0.85) or max recall
     cal_val_probs = calibrator.predict(val_uncal_probs)
-    
+
     # We test grid of candidate thresholds from 0.05 to 0.95
     candidates = np.linspace(0.05, 0.95, 91)
     best_blocked_th = 0.75 # Default fallback
     best_flagged_th = 0.40 # Default fallback
-    
+
     for th in candidates:
         preds = (cal_val_probs >= th).astype(int)
         prec = precision_score(y_val, preds, zero_division=0)
@@ -271,7 +268,7 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
         if prec >= cfg["thresholds"].get("target_blocked_precision", 0.85) and rec >= 0.60:
             best_blocked_th = float(round(th, 3))
             break
-            
+
     # For FLAGGED threshold: limit false positive rate to <= 2%
     for th in candidates:
         preds = (cal_val_probs >= th).astype(int)
@@ -329,11 +326,11 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
             "money_catch_rate": final_test_metrics["monetary"].get("money_catch_rate", 0.0)
         }
     }
-    
+
     bundle_path = os.path.join(models_dir, "fraud_model_v2.joblib")
     joblib.dump(model_v2_bundle, bundle_path)
     bundle_hash = compute_file_sha256(bundle_path)
-    
+
     with open(f"{bundle_path}.sha256", "w") as f:
         f.write(f"{bundle_hash}  fraud_model_v2.joblib\n")
     print(f"  Successfully serialized model v2 to: {bundle_path}")
@@ -379,11 +376,11 @@ def run_phase_1(config_path: str = "config/training_config.yaml"):
     # Save Markdown Summary
     report_md_path = os.path.join(reports_dir, "phase_1_evaluation_report.md")
     with open(report_md_path, "w") as f:
-        f.write(f"# Phase 1: Model Evaluation & Rebuild Report\n\n")
+        f.write("# Phase 1: Model Evaluation & Rebuild Report\n\n")
         f.write(f"- **Execution Date:** {full_report['metadata']['execution_date']}\n")
         f.write(f"- **Git Commit:** `{full_report['metadata']['git_commit']}`\n")
         f.write(f"- **Dataset Source:** {split_summary['dataset_source']}\n\n")
-        
+
         f.write("## 1. Split Fraud Distribution (Time-Based Split)\n\n")
         f.write("| Split | Steps | Total Rows | Fraud Count | Fraud Rate |\n")
         f.write("| :--- | :--- | :--- | :--- | :--- |\n")

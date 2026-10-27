@@ -3,7 +3,7 @@ Scenario E: Account Takeover (ATO)
 Attacker compromises credentials, logs in from a brand-new untrusted device,
 attempts incorrect PIN twice before entering the correct PIN, and executes immediate drain.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

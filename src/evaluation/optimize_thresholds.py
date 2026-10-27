@@ -11,7 +11,6 @@ Minimizes total expected cost and compares against legacy fixed thresholds.
 """
 import os
 import sys
-import yaml
 import numpy as np
 import pandas as pd
 

@@ -3,7 +3,7 @@ Scenario C: Fresh Mule Pass-Through
 Attacker sends funds to a brand-new unblacklisted account, which then forwards funds onward quickly.
 Tests mule graph fast-forwarding & in/out ratio detection.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

@@ -19,13 +19,10 @@ import os
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 import random
-import yaml
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
-from typing import List, Dict, Any, Tuple
 
-from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V2, BASE_FEATURES_V1
 from src.features.user_features import compute_user_behavior_from_history
 
 def generate_simulated_user_history_dataset(
@@ -110,7 +107,7 @@ def generate_simulated_user_history_dataset(
         for _ in range(n_daily_txns):
             sec_offset = np.random.uniform(0, total_seconds)
             event_dt = start_date + timedelta(seconds=sec_offset)
-            
+
             # Align with active hours
             hour = random.choice(prof["active_hours"])
             event_dt = event_dt.replace(hour=hour, minute=np.random.randint(0, 60))
@@ -124,7 +121,7 @@ def generate_simulated_user_history_dataset(
             # Amount
             txn_amount = max(20.0, np.random.exponential(scale=prof["avg_txn"]))
             txn_type = np.random.choice(["PAYMENT", "TRANSFER", "CASH_OUT", "DEBIT"], p=[0.60, 0.25, 0.10, 0.05])
-            
+
             raw_events.append({
                 "timestamp": event_dt,
                 "sender_id": uid,

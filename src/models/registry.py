@@ -8,7 +8,7 @@ Model Registry Manager for NEXUS Pay:
 import os
 import json
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 from src.ml_engine.integrity import compute_file_sha256
 
 REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "models", "registry.json")

@@ -10,20 +10,17 @@ Phase 2 Training & Evaluation Orchestrator:
 import os
 import sys
 import json
-import yaml
 import subprocess
 import joblib
-import numpy as np
 import pandas as pd
 from datetime import datetime
 
 from sklearn.ensemble import RandomForestClassifier, IsolationForest
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import precision_score, recall_score, roc_auc_score, precision_recall_curve, auc
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V2, BASE_FEATURES_V1
-from src.evaluation.evaluate import evaluate_fraud_model, plot_curves, plot_calibration
+from src.evaluation.evaluate import evaluate_fraud_model
 from src.ml_engine.integrity import compute_file_sha256
 
 def get_git_commit_hash() -> str:
@@ -37,7 +34,7 @@ def run_phase_2(data_path: str = "data/simulated_user_history.csv", reports_dir:
     print("=" * 70)
     print("[NEXUS PAY] PHASE 2: USER BEHAVIOR & VELOCITY MODEL TRAINING")
     print("=" * 70)
-    
+
     os.makedirs(reports_dir, exist_ok=True)
     os.makedirs("src/models", exist_ok=True)
 

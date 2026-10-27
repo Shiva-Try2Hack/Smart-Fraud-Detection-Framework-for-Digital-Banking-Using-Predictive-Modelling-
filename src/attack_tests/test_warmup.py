@@ -3,7 +3,7 @@ Scenario F: Warm-Up Attack
 Attacker compromises or opens an account, behaves completely normally for weeks with regular peer transfers,
 then executes a total fund drain.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

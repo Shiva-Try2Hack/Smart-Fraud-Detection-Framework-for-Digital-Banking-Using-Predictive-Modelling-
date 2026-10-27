@@ -29,7 +29,7 @@ def generate_synthetic_paysim_sample(n_samples=50000, fraud_ratio=0.03):
     amounts_legit = np.random.exponential(scale=2500, size=n_legit) + 50
     oldbalance_orig_legit = amounts_legit * np.random.uniform(1.2, 20.0, size=n_legit) + np.random.uniform(500, 50000, size=n_legit)
     newbalance_orig_legit = np.maximum(0, oldbalance_orig_legit - amounts_legit)
-    
+
     oldbalance_dest_legit = np.random.exponential(scale=10000, size=n_legit)
     newbalance_dest_legit = oldbalance_dest_legit + amounts_legit
     is_fraud_legit = np.zeros(n_legit, dtype=int)
@@ -40,7 +40,7 @@ def generate_synthetic_paysim_sample(n_samples=50000, fraud_ratio=0.03):
     # Fraud pattern: account is emptied almost completely
     oldbalance_orig_fraud = amounts_fraud * np.random.uniform(1.0, 1.05, size=n_fraud)
     newbalance_orig_fraud = np.maximum(0, oldbalance_orig_fraud - amounts_fraud)
-    
+
     # Destination often has 0 previous balance (mule accounts)
     oldbalance_dest_fraud = np.random.choice([0, 500, 2000], size=n_fraud, p=[0.7, 0.2, 0.1])
     newbalance_dest_fraud = oldbalance_dest_fraud + amounts_fraud
@@ -72,7 +72,7 @@ def generate_synthetic_paysim_sample(n_samples=50000, fraud_ratio=0.03):
 def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     """Feature engineering pipeline matching the college synopsis specification"""
     feat = pd.DataFrame()
-    
+
     # One-hot / categorical map
     type_map = {"PAYMENT": 0, "TRANSFER": 1, "CASH_OUT": 2, "CASH_IN": 3, "DEBIT": 4}
     feat["type_code"] = df["type"].map(lambda x: type_map.get(str(x).upper(), 0))
@@ -88,13 +88,13 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     feat["sudden_depletion_flag"] = ((feat["oldbalanceOrg"] > 1000) & (feat["newbalanceOrig"] <= 10)).astype(int)
     feat["orig_balance_err"] = (feat["oldbalanceOrg"] - feat["amount"]) - feat["newbalanceOrig"]
     feat["dest_balance_err"] = (feat["oldbalanceDest"] + feat["amount"]) - feat["newbalanceDest"]
-    
+
     return feat
 
 def train_and_save():
     print("[1/4] Generating synthetic benchmark transactions (PaySim distribution)...")
     df = generate_synthetic_paysim_sample(n_samples=40000, fraud_ratio=0.04)
-    
+
     print("[2/4] Engineering contextual behavioral features...")
     X = engineer_features(df)
     y = df["isFraud"]

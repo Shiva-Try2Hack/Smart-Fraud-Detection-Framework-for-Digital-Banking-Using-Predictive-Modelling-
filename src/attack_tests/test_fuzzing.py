@@ -3,7 +3,7 @@ Scenario J: Replay, Extreme, Malformed & Crash Safety Testing
 Submits invalid, extreme, negative, missing fields, duplicate replays, and giant payloads
 to verify Pydantic input validation, crash safety, and HTTP status codes.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client
 from server_quickstart.local_manager import create_account
 
@@ -42,7 +42,7 @@ def run_fuzzing_and_replays() -> Dict[str, Any]:
     valid_payload = {"sender_id": "atk_fuzz@testbank", "receiver_id": "atk_bound_dest@testbank", "amount": 250.0, "pin": "1234"}
     res_a = client.post("/api/payment/process", json=valid_payload)
     res_b = client.post("/api/payment/process", json=valid_payload)
-    
+
     # Both must process independently without crash, having distinct UUIDs
     distinct_ids = res_a.json().get("transaction_id") != res_b.json().get("transaction_id")
     if distinct_ids:

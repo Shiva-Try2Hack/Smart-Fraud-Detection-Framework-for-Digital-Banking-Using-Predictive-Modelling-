@@ -7,7 +7,6 @@ Phase 4 Training & Multi-Scenario Evaluation Script:
 """
 import os
 import sys
-import json
 import joblib
 import subprocess
 import numpy as np
@@ -16,10 +15,9 @@ from datetime import datetime
 
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import precision_score, recall_score, roc_auc_score, precision_recall_curve, auc
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V3, FEATURE_COLUMNS_V2
+from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V3
 from src.evaluation.evaluate import evaluate_fraud_model
 from src.ml_engine.integrity import compute_file_sha256
 

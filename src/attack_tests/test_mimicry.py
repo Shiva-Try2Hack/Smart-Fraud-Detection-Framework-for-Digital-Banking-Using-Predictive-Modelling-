@@ -3,7 +3,7 @@ Scenario H: Mimicry Attack
 Attacker learns the victim's typical transaction profile (e.g. transfers ~1,200 INR at 14:00)
 and crafts an unauthorized payment mimicking typical amounts, typical hours, but to an attacker account.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

@@ -153,7 +153,7 @@ class DecisionLayer:
         elif mule_score >= 0.40:
             reasons.append({
                 "code": "SUSPICIOUS_MULE_FLOW",
-                "message": f"Suspicious Flow: Destination account exhibits abnormal rapid pass-through or multiple senders",
+                "message": "Suspicious Flow: Destination account exhibits abnormal rapid pass-through or multiple senders",
                 "severity": "HIGH"
             })
 
@@ -199,7 +199,7 @@ class DecisionLayer:
         # Weighted combination: ML Probability (70%) + Behavior Anomaly Flags (20%) + Unsupervised Isolation (10%)
         # Demonstrably outperforms single classifier on recall at low FPR
         anomaly_boost = 0.15 if is_anomaly else 0.0
-        
+
         # Velocity / Z-score penalty
         z_boost = 0.0
         zscore = float(user_behavior.get("amount_zscore", 0.0))
@@ -249,7 +249,7 @@ class DecisionLayer:
 
         # Compile flat reason strings for backwards compatibility
         flat_reasons = [r["message"] for r in rule_reasons]
-        
+
         if is_anomaly:
             flat_reasons.append("Zero-Day Anomaly: Transaction deviates significantly from normal spending baseline")
 

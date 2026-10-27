@@ -3,7 +3,7 @@ import joblib
 import pandas as pd
 import numpy as np
 import sys
-from typing import Optional, Dict, Any, List
+from typing import Optional
 
 from src.ml_engine.integrity import verify_model_integrity
 from src.ml_engine.explainer import TransactionExplainer
@@ -55,12 +55,12 @@ class RiskScoringEngine:
                     resolved_path = _resolve_model_path("v1")
                 if not os.path.exists(resolved_path):
                     raise FileNotFoundError(f"Model file not found at {resolved_path}. Run train.py first.")
-        
+
         # Hard Rule 12: Cryptographic SHA-256 integrity check before loading
         verify_model_integrity(resolved_path)
 
         saved_bundle = joblib.load(resolved_path)
-        
+
         # Schema version check
         from src.features.schema import FEATURE_SCHEMA_VERSION
         bundle_schema = saved_bundle.get("schema_version")
@@ -134,7 +134,7 @@ class RiskScoringEngine:
         if amount > sender_balance:
             reasons.append("Insufficient funds: Amount exceeds account balance")
             is_hard_rule_violation = True
-        
+
         if amount >= 500000:
             reasons.append(f"High-Value Transaction Threshold Exceeded (INR {amount:,.2f})")
 
@@ -154,7 +154,7 @@ class RiskScoringEngine:
             try:
                 feature_df = engineer_single_payload(payload, self.feature_columns)
                 raw_prob = float(self.classifier.predict_proba(feature_df)[0][1])
-                
+
                 # Apply isotonic calibration
                 if self.calibrator is not None:
                     ml_prob = float(self.calibrator.predict(np.array([raw_prob]))[0])
@@ -173,7 +173,7 @@ class RiskScoringEngine:
                 flagged_th = self.thresholds.get("flagged", 0.35)
                 if ml_prob >= flagged_th:
                     shap_reasons = self.explainer.explain_transaction(feature_df, top_k=3)
-            except Exception as e:
+            except Exception:
                 # Automatic safe fallback if model evaluation errors
                 degraded_mode = True
                 payload["degraded_mode"] = True

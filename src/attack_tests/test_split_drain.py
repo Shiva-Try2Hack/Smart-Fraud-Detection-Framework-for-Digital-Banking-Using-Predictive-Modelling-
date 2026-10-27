@@ -2,7 +2,7 @@
 Scenario B: Split Drain
 Attacker splits account depletion across 2, 3, and 5 rapid transfers within a 10-minute window.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

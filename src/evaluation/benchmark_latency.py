@@ -28,7 +28,7 @@ def benchmark_engine_latency(n_iterations: int = 10000, model_version: str = "v1
         engine.evaluate_transaction(sample_txns[0])
 
     latencies_ms = []
-    
+
     t0_total = time.perf_counter()
     for i in range(n_iterations):
         payload = sample_txns[i % len(sample_txns)]

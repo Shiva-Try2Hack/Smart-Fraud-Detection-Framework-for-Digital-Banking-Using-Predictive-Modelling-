@@ -3,11 +3,10 @@ import sys
 import uuid
 import time
 import json
-import sqlite3
 from typing import Optional, List, Dict, Any
 from fastapi import FastAPI, HTTPException, Header, Query, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, validator
 
 # Ensure project root is in sys.path
@@ -16,7 +15,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from src.ml_engine.evaluator import RiskScoringEngine
 from src.features.schema import FEATURE_SCHEMA_VERSION
 from src.ml_engine.drift import monitor_dataset_drift
-from src.models.registry import get_live_model, get_shadow_model, promote_model, set_shadow_model, load_registry
+from src.models.registry import get_shadow_model, promote_model, set_shadow_model, load_registry
 from server_quickstart.local_manager import (
     get_account,
     update_balance,
@@ -224,7 +223,7 @@ def process_payment(payload: PaymentRequest, req: Request):
     if sender_acc and payload.pin is not None:
         sender_acc_id = str(sender_acc.get("upi_id") or sender_acc.get("username") or payload.sender_id)
         check_pin_rate_limit(sender_acc_id, max_attempts=5, window_seconds=300.0)
-        
+
         is_pin_valid = verify_pin(payload.pin, sender_acc["pin"])
         from server_quickstart.local_manager import record_pin_attempt
         if not is_pin_valid:
@@ -611,7 +610,7 @@ def compute_distribution_drift(
         raise HTTPException(status_code=404, detail="Baseline training dataset not found")
 
     base_df = pd.read_csv(base_path)
-    
+
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""
@@ -631,7 +630,7 @@ def compute_distribution_drift(
         }
 
     curr_df = pd.DataFrame([dict(r) for r in rows])
-    
+
     # Feature & Score PSI
     drift_report = monitor_dataset_drift(
         baseline_df=base_df,

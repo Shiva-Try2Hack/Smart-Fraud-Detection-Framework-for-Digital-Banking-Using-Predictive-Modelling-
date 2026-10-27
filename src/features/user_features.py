@@ -6,14 +6,11 @@ prior to the transaction timestamp (no look-ahead leakage).
 Supports single round-trip SQLite query for production serving and in-memory
 point-in-time calculation for simulation/training.
 """
-import os
 import sqlite3
 import numpy as np
-import pandas as pd
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, Union
+from typing import Dict, Optional, Union
 
-from src.features.schema import FEATURE_SCHEMA_VERSION, USER_BEHAVIOR_FEATURES
 
 COLD_START_THRESHOLD = 5
 
@@ -82,7 +79,7 @@ def compute_user_behavior_from_history(
             amount_zscore = float((amount - avg_amount_30d) / std_amount_30d)
         else:
             amount_zscore = float(amount / (avg_amount_30d + 1.0))
-        
+
         # Percentile for user
         amount_percentile_for_user = float(np.mean([1.0 if a <= amount else 0.0 for a in amounts_30d]))
 

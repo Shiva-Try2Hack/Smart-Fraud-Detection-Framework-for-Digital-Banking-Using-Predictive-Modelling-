@@ -18,12 +18,11 @@ Mule Scoring:
 - Transparent weighted model calibrated against mule ring patterns.
 - Distinguishes high-volume legitimate merchants (many senders, but long-lived, high retention, no fast-forwarding, 0 cycles) from fraudulent mule nodes.
 """
-import os
 import sqlite3
 import networkx as nx
 import numpy as np
 from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, Optional
 
 class MuleGraphEngine:
     def __init__(self, history_days: int = 30):
@@ -60,7 +59,7 @@ class MuleGraphEngine:
             amt = float(r["amount"] if isinstance(r, sqlite3.Row) else r[2])
             raw_ts = str(r["timestamp"] if isinstance(r, sqlite3.Row) else r[3])
             dev_id = str(r["device_id"] if isinstance(r, sqlite3.Row) else r[4])
-            
+
             try:
                 ts = datetime.strptime(raw_ts.split(".")[0], "%Y-%m-%d %H:%M:%S")
             except Exception:

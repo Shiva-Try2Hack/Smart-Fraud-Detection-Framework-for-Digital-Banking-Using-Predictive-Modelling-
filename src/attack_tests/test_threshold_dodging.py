@@ -3,7 +3,7 @@ Scenario A: Threshold Dodging
 Attacker attempts to drain 90%, 85%, 80% of victim balance instead of 95%
 to bypass legacy single-shot depletion checks.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

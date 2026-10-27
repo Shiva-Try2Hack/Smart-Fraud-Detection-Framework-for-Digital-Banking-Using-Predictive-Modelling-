@@ -4,9 +4,8 @@ Computes TreeExplainer SHAP values and translates top features into
 plain-English reasons for FLAGGED or BLOCKED alerts.
 """
 import shap
-import numpy as np
 import pandas as pd
-from typing import List, Dict, Any, Optional
+from typing import List, Any
 
 FEATURE_EXPLANATIONS = {
     "amount": "Transaction amount of INR {:,.2f} is unusually high",
@@ -35,10 +34,10 @@ class TransactionExplainer:
     def explain_transaction(self, feature_df: pd.DataFrame, top_k: int = 3) -> List[str]:
         if self.explainer is None:
             return ["Model risk assessment flag"]
-        
+
         try:
             shap_values = self.explainer.shap_values(feature_df)
-            
+
             # If binary classifier returns list of 2 arrays [neg, pos]
             if isinstance(shap_values, list):
                 vals = shap_values[1][0]
@@ -46,19 +45,19 @@ class TransactionExplainer:
                 vals = shap_values[0, :, 1]
             else:
                 vals = shap_values[0]
-            
+
             # Find top features pushing probability UP (positive SHAP values)
             indexed_vals = list(enumerate(vals))
             # Sort descending by contribution to risk
             indexed_vals.sort(key=lambda x: x[1], reverse=True)
-            
+
             reasons = []
             for idx, contribution in indexed_vals[:top_k]:
                 if contribution <= 0.001:
                     continue # Not pushing towards fraud
                 col_name = self.feature_columns[idx]
                 col_val = feature_df.iloc[0, idx]
-                
+
                 # Format text
                 if col_name == "amount_to_balance_ratio":
                     pct = float(col_val) * 100
@@ -76,7 +75,7 @@ class TransactionExplainer:
                         reasons.append(template.format(col_val))
                     except Exception:
                         reasons.append(f"Risk elevated by {col_name}")
-            
+
             return reasons
-        except Exception as e:
-            return [f"Statistical anomaly in feature distributions"]
+        except Exception:
+            return ["Statistical anomaly in feature distributions"]

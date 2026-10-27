@@ -10,7 +10,6 @@ Unit and Integration Tests for Phase 3:
 """
 import os
 import sys
-import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -71,7 +70,7 @@ def test_new_payee_daily_limit_rule():
 def test_graded_balance_drain_rules():
     """Verify graded risk detection catches 70%, 85%, and 95% balance drains."""
     layer = DecisionLayer()
-    
+
     # 70% drain with velocity
     p70 = {
         "amount": 7200.0,
@@ -108,7 +107,7 @@ def test_safe_degraded_mode_fallback():
 def test_action_tier_coverage():
     """Verify actions ALLOW, WARN_USER, REQUIRE_OTP, REQUIRE_BIOMETRIC, HOLD_FOR_REVIEW, BLOCK."""
     layer = DecisionLayer()
-    
+
     # ALLOW
     res_allow = layer.decide(
         payload={"amount": 100.0, "sender_current_balance": 10000.0},

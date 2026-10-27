@@ -1,7 +1,7 @@
 import os
-import sys
 import sqlite3
 import argparse
+import bcrypt
 from typing import Optional, Dict, Any, List
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "fresh_database.sqlite")
@@ -122,8 +122,6 @@ def init_db():
 # Auto-initialize fresh database schema upon first import
 init_db()
 
-import bcrypt
-
 def hash_pin(raw_pin: str) -> str:
     """Hash raw PIN securely using bcrypt."""
     salt = bcrypt.gensalt(rounds=10)
@@ -154,7 +152,7 @@ def create_account(username: str, full_name: str, upi_id: str, pin: str, balance
         """, (username, full_name, email, upi_id, hashed, balance, is_evil))
         conn.commit()
         return True
-    except sqlite3.IntegrityError as e:
+    except sqlite3.IntegrityError:
         print(f"Error: Account with username '{username}' or UPI '{upi_id}' already exists.")
         return False
     finally:

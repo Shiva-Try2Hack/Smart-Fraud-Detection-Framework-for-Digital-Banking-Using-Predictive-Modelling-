@@ -3,7 +3,7 @@ Scenario G: Scam / Coerced Payment with Legitimate User
 Victim enters their own correct PIN on their own device, but is actively manipulated by a fraudster
 via remote-access tools (TeamViewer/AnyDesk) or active screen sharing.
 """
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.attack_tests.base import client, create_synthetic_victim_with_history, determine_intercepting_layer
 from server_quickstart.local_manager import create_account
 

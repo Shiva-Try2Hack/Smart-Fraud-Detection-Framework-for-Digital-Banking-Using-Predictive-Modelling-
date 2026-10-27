@@ -15,13 +15,12 @@ NEXUS Pay Retraining Pipeline:
 """
 import os
 import sys
-import json
 import joblib
 import sqlite3
 import numpy as np
 import pandas as pd
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.isotonic import IsotonicRegression
@@ -30,7 +29,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from src.features.schema import FEATURE_SCHEMA_VERSION, FEATURE_COLUMNS_V3
 from src.evaluation.evaluate import evaluate_fraud_model
 from src.ml_engine.integrity import compute_file_sha256
-from src.models.registry import register_candidate, get_live_model
+from src.models.registry import register_candidate
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "server_quickstart", "fresh_database.sqlite")
 
