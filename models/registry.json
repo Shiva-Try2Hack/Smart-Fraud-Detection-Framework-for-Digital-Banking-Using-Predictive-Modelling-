@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-10-27T19:17:36.230253",
+  "last_updated": "2026-10-27T20:11:13.240493",
   "models": [
     {
       "version": "3.0.0",
@@ -17,7 +17,7 @@
       },
       "description": "Phase 4 Device Telemetry & Graph Mule Behavioral Random Forest",
       "retired_at": "2026-10-27T19:07:39.906857",
-      "promoted_at": "2026-10-27T19:17:36.230253"
+      "promoted_at": "2026-10-27T20:11:13.239951"
     },
     {
       "version": "3.1.0",
@@ -93,15 +93,15 @@
       "sha256": "2adfde9b3ce34884510a42d350370166ad88060829ed202a6538416fb7f60735",
       "status": "retired",
       "schema_version": "3.0.0",
-      "created_at": "2026-10-27T19:17:36.039951",
+      "created_at": "2026-10-27T20:11:13.043020",
       "created_by": "Tester",
       "approved_by": "Chief Risk Officer",
       "metrics": {
         "pr_auc": 0.999
       },
       "description": "Candidate model for testing",
-      "promoted_at": "2026-10-27T19:17:36.050921",
-      "retired_at": "2026-10-27T19:17:36.058686"
+      "promoted_at": "2026-10-27T20:11:13.052473",
+      "retired_at": "2026-10-27T20:11:13.059000"
     }
   ]
 }

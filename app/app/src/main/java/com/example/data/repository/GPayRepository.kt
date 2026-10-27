@@ -523,6 +523,12 @@ class GPayRepository(private val context: Context) {
                 "pin" to pin,
                 "type" to type.apiValue
             )
+            // Attach Phase 4 privacy-first device telemetry signals
+            try {
+                val signals = com.example.service.DeviceSignalCollector.collectSignals(context)
+                payload.putAll(signals)
+            } catch (_: Exception) {}
+
             if (note.isNotBlank()) {
                 payload["note"] = note.trim()
             }
