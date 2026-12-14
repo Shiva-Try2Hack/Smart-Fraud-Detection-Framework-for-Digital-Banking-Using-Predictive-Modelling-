@@ -1,7 +1,7 @@
-# NEXUS Pay Privacy and Device Telemetry Notice
+# Aegis Risk Engine Privacy and Device Telemetry Notice
 
 ## Purpose
-NEXUS Pay collects minimal, non-invasive device and session telemetry during payment processing strictly to protect consumer accounts against financial fraud, account takeover, and automated scam vectors.
+Aegis Risk Engine collects minimal, non-invasive device and session telemetry during payment processing strictly to protect consumer accounts against financial fraud, account takeover, and automated scam vectors.
 
 ## Telemetry Fields & Privacy Guarantees
 1. **Pseudorandom Device Identifier (`device_id`)**:

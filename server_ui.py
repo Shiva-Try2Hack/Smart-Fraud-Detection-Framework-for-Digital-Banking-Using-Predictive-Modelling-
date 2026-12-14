@@ -50,7 +50,7 @@ from PIL import Image, ImageTk
 # Set explicit Windows AppUserModelID so taskbar displays the custom logo icon
 try:
     import ctypes
-    myappid = "nexusfds.fraudsurveillance.server.2.3.0"
+    myappid = "aegis.riskengine.server.2.3.0"
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 except Exception:
     pass
@@ -65,7 +65,7 @@ ADMIN_PASS = os.getenv("ADMIN_PASS", "thisismypassword")
 class ServerAdminGUI(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Nexus FDS — Fraud Detection & Surveillance Server")
+        self.title("Aegis Risk Engine — Fraud Detection & Surveillance Server")
         self.geometry("1180x760")
         self.minsize(980, 620)
 
@@ -195,7 +195,7 @@ class ServerAdminGUI(tk.Tk):
 
         lbl_sub = tk.Label(
             card,
-            text="Sign in to access Nexus FDS server & surveillance",
+            text="Sign in to access Aegis Risk Engine server & surveillance",
             font=("Segoe UI", 9),
             bg=self.c_surface,
             fg=self.c_muted
@@ -290,7 +290,7 @@ class ServerAdminGUI(tk.Tk):
 
         title_label = tk.Label(
             header_frame,
-            text="Nexus FDS — Fraud Detection & Surveillance Server",
+            text="Aegis Risk Engine — Fraud Detection & Surveillance Server",
             font=("Segoe UI", 12, "bold"),
             bg=self.c_surface,
             fg=self.c_silver
@@ -578,7 +578,7 @@ class ServerAdminGUI(tk.Tk):
                         log_config=None
                     )
                     self.server_instance = uvicorn.Server(config)
-                    self.log_queue.put(("LOG", "[+] Nexus FDS Server online in embedded mode on http://127.0.0.1:8000!\n"))
+                    self.log_queue.put(("LOG", "[+] Aegis Risk Engine Server online in embedded mode on http://127.0.0.1:8000!\n"))
                     self.server_instance.run()
                 except Exception as ex:
                     self.log_queue.put(("LOG", f"[-] Server error: {str(ex)}\n"))
@@ -586,7 +586,7 @@ class ServerAdminGUI(tk.Tk):
 
             self.server_thread = threading.Thread(target=run_uvicorn_in_thread, daemon=True)
             self.server_thread.start()
-            self._append_formatted_log("[+] Nexus FDS Server successfully launched on http://127.0.0.1:8000!\n")
+            self._append_formatted_log("[+] Aegis Risk Engine Server successfully launched on http://127.0.0.1:8000!\n")
             return
 
         cmd = [sys.executable, "-m", "uvicorn", "src.main:app", "--host", "127.0.0.1", "--port", "8000", "--log-level", "info"]

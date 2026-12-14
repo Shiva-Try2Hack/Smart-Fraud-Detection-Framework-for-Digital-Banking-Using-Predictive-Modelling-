@@ -153,7 +153,7 @@ curl -X POST http://127.0.0.1:8000/api/payment/process \
 ---
 
 ## 📱 4. Connect with the Android App
-If you are running the **NEXUS Pay** Android application on an Android emulator or physical device on the same local network:
+If you are running the **Aegis Risk Engine** Android application on an Android emulator or physical device on the same local network:
 1. Open the Android App.
 2. Open Settings (tap the gear / profile icon).
 3. Set Server URL to:

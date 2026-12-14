@@ -170,11 +170,74 @@ class AdminLabelRequest(BaseModel):
 def health_check():
     return {
         "status": "ONLINE",
-        "service": "NEXUS Local Fraud Detection Engine",
+        "service": "Nexus Pay FDS Server API",
+        "version": "2.4.0",
         "model_loaded": True,
         "live_model_version": evaluator.version,
-        "shadow_mode_active": shadow_evaluator is not None
+        "shadow_mode_active": get_active_shadow_evaluator() is not None
     }
+
+
+@app.post("/api/auth/login")
+def auth_login(payload: dict):
+    identifier = payload.get("email") or payload.get("login") or payload.get("username", "")
+    acc = get_account(identifier)
+    if not acc:
+        raise HTTPException(status_code=401, detail="Account not found with provided credentials")
+    acc_clean = dict(acc)
+    acc_clean.pop("pin", None)
+    return {
+        "status": "SUCCESS",
+        "access_token": f"jwt-{uuid.uuid4().hex}",
+        "user": acc_clean
+    }
+
+@app.post("/api/auth/register")
+def auth_register(payload: dict):
+    full_name = payload.get("full_name", "").strip()
+    email = payload.get("email", "").strip()
+    pin = payload.get("pin", "1234").strip()
+    if not full_name or not email:
+        raise HTTPException(status_code=400, detail="Full name and email are required")
+    username = email.split("@")[0].lower()
+    upi_id = f"{username}@testbank"
+    from server_quickstart.local_manager import create_account
+    ok = create_account(username=username, full_name=full_name, upi_id=upi_id, pin=pin, balance=25000.0, is_evil=0, email=email)
+    acc = get_account(username)
+    if not acc:
+        raise HTTPException(status_code=400, detail="Failed to create account or already exists")
+    acc_clean = dict(acc)
+    acc_clean.pop("pin", None)
+    return {
+        "status": "SUCCESS",
+        "access_token": f"jwt-{uuid.uuid4().hex}",
+        "user": acc_clean
+    }
+
+@app.post("/api/auth/verify-pin")
+def auth_verify_pin(payload: dict):
+    identifier = payload.get("upi_id") or payload.get("identifier", "")
+    pin = str(payload.get("pin", "")).strip()
+    acc = get_account(identifier)
+    if not acc:
+        raise HTTPException(status_code=404, detail="Account not found")
+    if not verify_pin(pin, acc["pin"]):
+        raise HTTPException(status_code=400, detail="Incorrect 4-digit UPI PIN")
+    return {
+        "status": "SUCCESS",
+        "verified": True,
+        "valid": True,
+        "balance": acc.get("balance", 0.0)
+    }
+
+@app.post("/api/accounts/{identifier}/profile-image")
+def update_profile_image(identifier: str, payload: dict):
+    return {"status": "SUCCESS", "message": "Profile image updated"}
+
+@app.put("/api/accounts/{identifier}/card")
+def update_virtual_card(identifier: str, payload: dict):
+    return {"status": "SUCCESS", "message": "Card updated"}
+
 
 @app.get("/api/accounts")
 def fetch_all_accounts():
@@ -190,6 +253,7 @@ def fetch_account(identifier: str):
     return acc_clean
 
 @app.get("/api/accounts/{identifier}/transactions")
+
 def fetch_user_ledger(identifier: str, limit: int = 100):
     conn = get_connection()
     cursor = conn.cursor()
@@ -204,7 +268,60 @@ def fetch_user_ledger(identifier: str, limit: int = 100):
     conn.close()
     return [dict(r) for r in rows]
 
+@app.get("/api/admin/transactions")
+
+def fetch_admin_transactions(
+    limit: int = Query(50, ge=1, le=500),
+    status: Optional[str] = Query(None)
+):
+    conn = get_connection()
+    cursor = conn.cursor()
+    if status and status.upper() != "ALL":
+        cursor.execute("SELECT * FROM transactions WHERE status = ? ORDER BY timestamp DESC LIMIT ?", (status.upper(), limit))
+    else:
+        cursor.execute("SELECT * FROM transactions ORDER BY timestamp DESC LIMIT ?", (limit,))
+    rows = cursor.fetchall()
+    conn.close()
+    result = []
+    for r in rows:
+        item = dict(r)
+        if isinstance(item.get("reasons"), str):
+            try:
+                item["reasons"] = json.loads(item["reasons"])
+            except Exception:
+                pass
+        result.append(item)
+    return result
+
+@app.get("/api/admin/stats")
+def fetch_admin_stats():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM transactions")
+    total_txns = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM transactions WHERE status = 'BLOCKED'")
+    blocked_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM transactions WHERE status = 'FLAGGED'")
+    flagged_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM transactions WHERE status = 'APPROVED'")
+    approved_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions")
+    total_vol = cursor.fetchone()[0]
+    cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE status = 'BLOCKED'")
+    saved_vol = cursor.fetchone()[0]
+    conn.close()
+    return {
+        "total_transactions": total_txns,
+        "approved_count": approved_count,
+        "flagged_count": flagged_count,
+        "blocked_count": blocked_count,
+        "fraud_prevention_rate_pct": round((blocked_count / total_txns * 100), 2) if total_txns > 0 else 0.0,
+        "total_volume_inr": total_vol,
+        "fraud_amount_saved_inr": saved_vol
+    }
+
 @app.post("/api/payment/process", response_model=PaymentResponse)
+
 def process_payment(payload: PaymentRequest, req: Request):
     t_start = time.perf_counter()
 
@@ -525,7 +642,7 @@ def admin_review_ui():
     <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>NEXUS Pay - Fraud Review Queue</title>
+        <title>Aegis Risk Engine - Fraud Review Queue</title>
         <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
             h1 { color: #38bdf8; font-size: 24px; margin-bottom: 8px; }
@@ -544,7 +661,7 @@ def admin_review_ui():
         </style>
     </head>
     <body>
-        <h1>🛡️ NEXUS Pay Fraud Analyst Review Queue</h1>
+        <h1>🛡️ Aegis Risk Engine Fraud Analyst Review Queue</h1>
         <p>Real-time queue of transactions requiring compliance review & ground-truth labeling.</p>
         <div id="queue-container">Loading transactions...</div>
         <script>
@@ -695,9 +812,10 @@ def designate_shadow_endpoint(
 if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 70)
-    print(" 🚀 NEXUS Local Fraud Detection Server Starting (Phase 5)...")
-    print(" 📡 Listening at: http://127.0.0.1:8000")
-    print(" 📖 Interactive Swagger API Docs: http://127.0.0.1:8000/docs")
-    print(" 🛡️ Analyst Review UI: http://127.0.0.1:8000/admin/ui")
+    print(" [*] NEXUS Local Fraud Detection Server Starting (Phase 5)...")
+    print(" [*] Listening at: http://127.0.0.1:8000")
+    print(" [*] Interactive Swagger API Docs: http://127.0.0.1:8000/docs")
+    print(" [*] Analyst Review UI: http://127.0.0.1:8000/admin/ui")
     print("=" * 70 + "\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)
+

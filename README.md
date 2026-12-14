@@ -1,6 +1,6 @@
-# NEXUS Pay — Smart Fraud Detection Framework (Aegis-3)
+# Aegis Risk Engine — Smart Fraud Detection Framework (Aegis-3)
 
-**NEXUS Pay** is an explainable, real-time fraud and anti-money-laundering (AML) detection framework for digital banking powered by the **Aegis-3** 5-layer scoring engine.
+**Aegis Risk Engine** is an explainable, real-time fraud and anti-money-laundering (AML) detection framework for digital banking powered by the **Aegis-3** 5-layer scoring engine.
 
 🌐 **Live Web Portal (GitHub Pages):** `https://shiva-try2hack.github.io/Smart-Fraud-Detection-Framework-for-Digital-Banking-Using-Predictive-Modelling-/`
 
@@ -12,7 +12,7 @@
 flowchart LR
     A["1. Payment Simulator<br/>(simulator_ui.py)"] -->|TXN + PIN| B["2. Auth &amp; Session<br/>(PBKDF2 + PIN Check)"]
     B -->|Verified Payload| C["3. Aegis-3 Core<br/>(Layers A–E • 18ms)"]
-    C <-->|200-TXN Window| D["4. SQLite &amp; Mule Graph<br/>(nexus_final.db + NetworkX)"]
+    C <-->|200-TXN Window| D["4. SQLite &amp; Mule Graph<br/>(aegis_risk.db + NetworkX)"]
     C -->|6 Graded Actions| E["5. Decision Gate &amp; Portal<br/>(ALLOW → BLOCK + SHAP)"]
 ```
 
@@ -53,8 +53,8 @@ flowchart TD
 
 ## Repository Structure
 
-- `index.html` — Standalone interactive NEXUS Pay web portal (deployed on GitHub Pages)
+- `index.html` — Standalone interactive Aegis Risk Engine web portal (deployed on GitHub Pages)
 - `FINAL OUTCOME/aegis_model.py` — Aegis-3 5-layer fraud & AML scoring engine
-- `FINAL OUTCOME/db.py` — SQLite persistence (`nexus_final.db`) & PBKDF2-SHA256 auth
+- `FINAL OUTCOME/db.py` — SQLite persistence (`aegis_risk.db`) & PBKDF2-SHA256 auth
 - `FINAL OUTCOME/simulator.py` & `FINAL OUTCOME/simulator_ui.py` — Desktop payment & attack simulator (Tkinter)
 - `FINAL OUTCOME/evaluate_aegis.py` — Model evaluation & conformal calibration suite

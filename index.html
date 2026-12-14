@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS Pay — Aegis-3 Verification Portal</title>
+  <title>Aegis Risk Engine — Aegis-3 Verification Portal</title>
   <meta name="description" content="Real-time 5-layer fraud & AML verification powered by Aegis-3. Inspect Spending DNA, mule graphs, and SHAP decisions." />
-  <meta property="og:title" content="NEXUS Pay — Aegis-3 Verification Portal" />
+  <meta property="og:title" content="Aegis Risk Engine — Aegis-3 Verification Portal" />
   <meta property="og:description" content="Stop coerced scams, account takeovers, and mule rings before money leaves." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="/static/preview.png" />
@@ -231,7 +231,7 @@
     <div class="header-inner">
       <div class="brand">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>NEXUS Pay</span>
+        <span>Aegis Risk Engine</span>
         <span class="sim-pill">Aegis-3 &bull; Read-Only</span>
         <span class="live-dot" title="Live auto-sync active"></span>
       </div>
@@ -252,7 +252,7 @@
         <div style="min-width:0;">
           <span class="lv-badge">Aegis-3 &bull; 5-Layer Fraud &amp; AML Engine</span>
           <h1 class="lv-title">Stop fraud before money leaves.<br/>Every decision explained in 18ms.</h1>
-          <p class="lv-desc">NEXUS Pay inspects every simulated transaction across your Spending DNA, receiver mule-graph, session telemetry, and calibrated Aegis-3 ML&mdash;giving you clear, human-readable reasons.</p>
+          <p class="lv-desc">Aegis Risk Engine inspects every simulated transaction across your Spending DNA, receiver mule-graph, session telemetry, and calibrated Aegis-3 ML&mdash;giving you clear, human-readable reasons.</p>
           <div class="lv-actions" style="margin-bottom:0;">
             <button class="lv-btn-primary" onclick="showAuth('register')">Let's Get Started &rarr;</button>
           </div>
@@ -263,7 +263,7 @@
             <span class="mono" style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.04em;">FIG 1 &bull; LIVE SYSTEM FLOW</span>
             <span id="heroFlowStage" class="mono" style="font-size:11px;font-weight:600;color:#533afd;">1/5 Payment Sim</span>
           </div>
-          <svg id="heroIsoSvg" viewBox="25 68 560 268" style="width:100%;height:auto;display:block;" role="img" aria-label="Isometric 3D diagram of NEXUS Pay 5-stage fraud detection">
+          <svg id="heroIsoSvg" viewBox="25 68 560 268" style="width:100%;height:auto;display:block;" role="img" aria-label="Isometric 3D diagram of Aegis Risk Engine 5-stage fraud detection">
             <defs>
               <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
                 <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#003770" flood-opacity="0.10"/>
@@ -394,7 +394,7 @@
         <section class="lv-liquid-section">
         <span class="lv-badge">Our Mission &amp; Complete Workflow</span>
         <h2 style="font-size:34px;font-weight:300;letter-spacing:-0.03em;margin:14px 0 12px;line-height:1.15;">Stopping coerced scams, account takeovers, and mule rings before money leaves.</h2>
-        <p class="lv-desc" style="max-width:760px;font-size:16px;margin-bottom:40px;">Traditional fraud systems only ask "is this card stolen?" NEXUS Pay combines behavioral DNA, real-time NetworkX money-flow graphs, session telemetry, and explainable Aegis-3 machine learning—so both customers and analysts see <em>why</em> a payment was cleared or stopped.</p>
+        <p class="lv-desc" style="max-width:760px;font-size:16px;margin-bottom:40px;">Traditional fraud systems only ask "is this card stolen?" Aegis Risk Engine combines behavioral DNA, real-time NetworkX money-flow graphs, session telemetry, and explainable Aegis-3 machine learning—so both customers and analysts see <em>why</em> a payment was cleared or stopped.</p>
 
         <div style="display:flex;flex-direction:column;gap:28px;border-left:2px solid var(--border);padding-left:24px;">
           <div>
@@ -405,7 +405,7 @@
           <div>
             <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">02 &mdash; HISTORICAL CONTEXT &amp; GRAPH</div>
             <h3 style="margin:4px 0 6px;font-size:20px;font-weight:500;">SQLite Vault &amp; NetworkX Mule Graph (<code class="mono">db.py</code>)</h3>
-            <p style="margin:0;color:var(--muted);max-width:740px;">Before scoring, <code class="mono">get_recent_history(limit=200)</code> loads the last 200 transactions from <code class="mono">nexus_final.db</code> to construct a directed flow graph—spotting 2-hop mule proximity, campaign spikes, layering hops, and round-tripping cycles.</p>
+            <p style="margin:0;color:var(--muted);max-width:740px;">Before scoring, <code class="mono">get_recent_history(limit=200)</code> loads the last 200 transactions from <code class="mono">aegis_risk.db</code> to construct a directed flow graph—spotting 2-hop mule proximity, campaign spikes, layering hops, and round-tripping cycles.</p>
           </div>
           <div>
             <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">03 &mdash; 5-LAYER AEGIS-3 SCORING</div>
@@ -508,7 +508,7 @@
           <polygon points="102,226 115,219 128,226 115,233" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8"/>
           <polygon points="115,174 178,208 178,136 115,102" fill="#1f2937" stroke="#374151" stroke-width="1.2"/>
           <polygon points="121,170 172,198 172,141 121,113" fill="#f9fafb"/>
-          <text x="146" y="150" text-anchor="middle" fill="#0d253d" font-size="7" font-weight="700" transform="skewY(26) translate(0,-66)">NEXUS Sim</text>
+          <text x="146" y="150" text-anchor="middle" fill="#0d253d" font-size="7" font-weight="700" transform="skewY(26) translate(0,-66)">Aegis Sim</text>
           <line x1="127" y1="156" x2="165" y2="176" stroke="#533afd" stroke-width="2.2">
             <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/>
           </line>
@@ -543,7 +543,7 @@
         </g>
 
         <!-- 4. Terracotta Box: SQLite Audit DB & Graph -->
-        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='4. nexus_final.db: Feeds 200 txns to graph &amp; stores user reports'">
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='4. aegis_risk.db: Feeds 200 txns to graph &amp; stores user reports'">
           <polygon points="455,130 510,103 565,130 510,157" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
           <polygon points="472,102 510,84 548,102 510,120" fill="#e08b6d" stroke="#9a3412" stroke-width="1.2"/>
           <polygon points="472,102 510,120 510,148 472,130" fill="#d97757" stroke="#9a3412" stroke-width="1.2"/>
@@ -587,7 +587,7 @@
         { txn_id: 'TXN-3B6626F7D2', sender_id: 'Shiva', receiver_id: 'Vikram_Mule', amount: 2293000, decision: 'BLOCK', risk_score: 0.968, user_report: '', ts: '2026-12-14 17:52:09', reasons: [['Mule ring fan-in', 0.44], ['2-hop AML cycle', 0.29], ['Extreme amount spike', 0.21], ['Model consensus high', 0.09]], layers: { user_dna: 0.91, graph: 0.95, session: 0.65, ensemble: 0.97, conformal_p: 0.01 } },
         { txn_id: 'TXN-668BBCC7AE', sender_id: 'Shiva', receiver_id: 'Metro_Power', amount: 1850, decision: 'ALLOW', risk_score: 0.041, user_report: '', ts: '2026-12-14 11:20:05', reasons: [['Recurring utility', -0.25], ['Consistent baseline', -0.15], ['Zero graph risk', -0.09], ['Verified session', -0.05]], layers: { user_dna: 0.05, graph: 0.02, session: 0.03, ensemble: 0.04, conformal_p: 0.82 } }
       ];
-      let demoUser = JSON.parse(localStorage.getItem('nexus_demo_user') || 'null');
+      let demoUser = JSON.parse(localStorage.getItem('aegis_demo_user') || 'null');
       const origFetch = window.fetch.bind(window);
       window.fetch = async (url, opts = {}) => {
         if (typeof url === 'string' && url.startsWith('/api/')) {
@@ -597,10 +597,10 @@
           if (url === '/api/login' || url === '/api/register') {
             const name = (body.username || 'Shiva').trim() || 'Shiva';
             demoUser = { username: name.toLowerCase(), name, role: name.toLowerCase() === 'admin' ? 'admin' : 'customer', balance: 120000 };
-            localStorage.setItem('nexus_demo_user', JSON.stringify(demoUser));
+            localStorage.setItem('aegis_demo_user', JSON.stringify(demoUser));
             return jsonRes({ user: demoUser });
           }
-          if (url === '/api/logout') { demoUser = null; localStorage.removeItem('nexus_demo_user'); return jsonRes({ ok: true }); }
+          if (url === '/api/logout') { demoUser = null; localStorage.removeItem('aegis_demo_user'); return jsonRes({ ok: true }); }
           if (url === '/api/transactions') return jsonRes({ items: DEMO_TXNS });
           if (url.startsWith('/api/transactions/')) {
             const id = url.split('/').pop();
@@ -637,12 +637,12 @@
     }
     function toggleTheme() {
       const dark = document.body.classList.toggle('dark');
-      localStorage.setItem('nexus_dark', dark ? '1' : '0');
+      localStorage.setItem('aegis_dark', dark ? '1' : '0');
       _themeRot += 180;
       _syncThemeIcon(dark);
       if (TAB === 'dna') drawDNA();
     }
-    if (localStorage.getItem('nexus_dark') === '1') {
+    if (localStorage.getItem('aegis_dark') === '1') {
       document.body.classList.add('dark');
       _syncThemeIcon(true);
     }

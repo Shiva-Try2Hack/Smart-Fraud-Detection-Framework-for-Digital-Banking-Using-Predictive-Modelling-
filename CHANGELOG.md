@@ -1,9 +1,9 @@
-# 📋 Changelog — NEXUS Pay & Fraud Detection Framework
+# 📋 Changelog — Aegis Risk Engine & Fraud Detection Framework
 
-All notable changes to the **NEXUS Pay Client App & Fraud Detection Framework** are documented in this file.
+All notable changes to the **Aegis Risk Engine Client App & Fraud Detection Framework** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v3.0.0-rc1] — 2026-10-27 (NEXUS Pay Framework Rebuild)
+## [v3.0.0-rc1] — 2026-10-27 (Aegis Risk Engine Framework Rebuild)
 
 ### 🚀 Phase 1: Honest Evaluation & Model Rebuild
 - Established strict time-based split on `step` (70% train, 15% val, 15% test) eliminating future data leakage.

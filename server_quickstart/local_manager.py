@@ -158,13 +158,13 @@ def create_account(username: str, full_name: str, upi_id: str, pin: str, balance
     finally:
         conn.close()
 
-def get_account(identifier: str) -> Optional[Dict[str, Any]]:
+def get_account(identifier: Any) -> Optional[Dict[str, Any]]:
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
     SELECT * FROM accounts
-    WHERE username = ? OR upi_id = ? OR email = ?
-    """, (identifier, identifier, identifier))
+    WHERE username = ? OR upi_id = ? OR email = ? OR id = ?
+    """, (str(identifier), str(identifier), str(identifier), str(identifier)))
     row = cursor.fetchone()
     conn.close()
     return dict(row) if row else None
@@ -177,7 +177,7 @@ def list_accounts() -> List[Dict[str, Any]]:
     conn.close()
     return [dict(r) for r in rows]
 
-def update_balance(identifier: str, delta: float) -> Optional[float]:
+def update_balance(identifier: Any, delta: float) -> Optional[float]:
     conn = get_connection()
     cursor = conn.cursor()
     acc = get_account(identifier)
@@ -189,6 +189,7 @@ def update_balance(identifier: str, delta: float) -> Optional[float]:
     conn.commit()
     conn.close()
     return new_bal
+
 
 def update_pin(identifier: str, new_pin: str) -> bool:
     conn = get_connection()
