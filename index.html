@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS Pay — Aegis-3 Verification Portal</title>
+  <meta name="description" content="Real-time 5-layer fraud & AML verification powered by Aegis-3. Inspect Spending DNA, mule graphs, and SHAP decisions." />
+  <meta property="og:title" content="NEXUS Pay — Aegis-3 Verification Portal" />
+  <meta property="og:description" content="Stop coerced scams, account takeovers, and mule rings before money leaves." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/static/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --subtle: #f1f5f9; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --accent: #4f46e5; --accent-fg: #ffffff;
+      --blue: #2563eb;
+      --allow: #059669; --allow-bg: #d1fae5;
+      --warn: #d97706; --warn-bg: #fef3c7;
+      --block: #dc2626; --block-bg: #fee2e2;
+      --radius: 14px;
+      --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    body.dark {
+      --bg: #09090b; --surface: #16181f; --subtle: #1d2029; --border: rgba(255, 255, 255, 0.10);
+      --text: #fafafa; --muted: #a1a1aa; --accent: #533afd; --accent-fg: #ffffff;
+      --blue: #38bdf8;
+      --allow: #22c55e; --allow-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b; --warn-bg: rgba(245, 158, 11, 0.14);
+      --block: #ef4444; --block-bg: rgba(239, 68, 68, 0.14);
+    }
+    body.dark .card {
+      background: #16181f;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+    body.dark .card:hover { background: #1d2029; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-font-smoothing: antialiased; min-height: 100svh; overflow-x: hidden; hanging-punctuation: first;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .mono, code { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums slashed-zero; }
+
+    #particleCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    #paymentCapsule { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    header, .wrap { position: relative; z-index: 1; }
+
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .sim-pill { background: var(--subtle); color: var(--muted); font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; border: 1px solid var(--border); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--allow); display: inline-block; animation: pulse 2s ease-in-out infinite; }
+
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .skeleton { height: 18px; border-radius: 8px; background: linear-gradient(90deg, var(--subtle) 25%, var(--border) 50%, var(--subtle) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; margin-bottom: 10px; }
+
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #navTabs { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 9999px; background: var(--subtle); border: 1px solid var(--border); }
+    #navTabs button { position: relative; z-index: 1; background: transparent; border: none; color: var(--muted); padding: 6px 14px; border-radius: 9999px; box-shadow: none; }
+    #navTabs button:hover { background: transparent; color: var(--text); transform: none; }
+    #navTabs button.active-tab { color: var(--text); font-weight: 600; }
+    .tab-bubble { position: absolute; top: 4px; left: 0; height: calc(100% - 8px); border-radius: 9999px; pointer-events: none; z-index: 0; background: var(--surface); border: 1px solid var(--border); box-shadow: none; transition: transform 0.35s var(--spring), width 0.35s var(--spring); }
+
+    button, input, select { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 8px 14px; background: var(--surface); color: var(--text); }
+    button { border-radius: 999px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: transform 0.2s var(--spring), background 0.15s ease; box-shadow: none; }
+    button:hover { background: var(--subtle); transform: translateY(-1px); box-shadow: none; }
+    button:active { transform: scale(0.97); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); box-shadow: none; }
+    button.primary:hover { opacity: 0.94; background: var(--accent); }
+
+    .wrap { max-width: 1180px; margin: 28px auto 80px; padding: 0 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; box-shadow: none; animation: fadeUp 0.4s var(--spring) both; transition: background 0.2s ease, border-color 0.2s ease; }
+    .card:hover { box-shadow: none; }
+    #landingView .lv-mission-wrap { position: relative; margin: 28px 0; }
+    #landingView .lv-liquid-section {
+      position: relative; z-index: 1; padding: 32px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: none;
+    }
+    body.dark #landingView .lv-liquid-section {
+      background: #16181f; border-color: rgba(255, 255, 255, 0.08); box-shadow: none;
+    }
+    body.dark #landingView .lv-btn-primary { box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) { *, .card, .live-dot { animation: none !important; transition: none !important; } }
+
+    .hero { padding: 40px 32px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .hero h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.035em; margin: 8px 0 12px; line-height: 1.12; }
+    .hero p { color: var(--muted); margin: 0; font-size: 15px; max-width: 580px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.ALLOW { background: var(--allow-bg); color: var(--allow); }
+    .badge.WARN_USER, .badge.REQUIRE_OTP, .badge.REQUIRE_BIOMETRIC { background: var(--warn-bg); color: var(--warn); }
+    .badge.HOLD_REVIEW, .badge.BLOCK { background: var(--block-bg); color: var(--block); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tr.clickable:hover { background: var(--subtle); }
+
+    .risk-bar-wrap { width: 100%; height: 8px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .risk-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s var(--spring); }
+    .login-box { max-width: 400px; margin: 72px auto; padding: 28px; }
+    .hidden { display: none !important; }
+
+    /* Scoped Step 3 Landing Page Styles (DESIGN.md tokens) */
+    @keyframes stripeMesh {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -12px) scale(1.04); }
+    }
+    @keyframes landingReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #landingView { position: relative; }
+    #landingView .lv-hero {
+      position: relative;
+      background: #ffffff; border: 1px solid #e3e8ee; border-radius: 16px;
+      padding: 36px 32px; margin-top: 16px;
+      box-shadow: none;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center;
+    }
+    @media (max-width: 860px) {
+      #landingView .lv-hero { grid-template-columns: 1fr; padding: 28px 22px; gap: 28px; }
+    }
+    #heroLinesCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    }
+    #landingView .lv-hero > * { position: relative; z-index: 1; }
+    #landingView .lv-badge {
+      display: inline-block; background: #f6f9fc; color: #533afd; border: 1px solid #e3e8ee;
+      font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 9999px;
+      animation: landingReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    #landingView .lv-title {
+      font-size: clamp(26px, 3.1vw, 38px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.12;
+      color: #0d253d; margin: 14px 0 12px;
+      animation: landingReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+    }
+    #landingView .lv-desc {
+      color: #64748d; font-size: 15px; line-height: 1.5; margin: 0 0 22px;
+      animation: landingReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards;
+    }
+    #landingView .lv-actions {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+      animation: landingReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
+    }
+    #landingView .lv-btn-primary {
+      background: #533afd; color: #ffffff; border: 1px solid #533afd; border-radius: 9999px;
+      padding: 10px 22px; font-size: 14px; font-weight: 500; box-shadow: none;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    #landingView .lv-btn-primary:hover { background: #4434d4; transform: translateY(-1px); }
+    #landingView .lv-btn-primary:active { background: #2e2b8c; transform: scale(0.98); }
+    #landingView .lv-btn-secondary {
+      background: #ffffff; color: #0d253d; border: 1px solid #e3e8ee; border-radius: 9999px;
+      padding: 10px 22px; font-size: 14px; font-weight: 500;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    #landingView .lv-btn-secondary:hover { background: #f6f9fc; transform: translateY(-1px); }
+    #landingView .lv-demo-box {
+      padding: 12px 14px; border: 1px solid #e3e8ee; border-radius: 12px; background: #f6f9fc;
+      font-size: 12px; color: #64748d;
+    }
+    #landingView #heroIsoWrap {
+      width: 100%; max-width: 480px; justify-self: center;
+      background: transparent; border: none; padding: 0;
+      display: flex; flex-direction: column; gap: 8px;
+      animation: landingReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+    }
+    .iso-string-base { stroke: #cbd5e1; stroke-width: 4; fill: none; stroke-linecap: round; }
+    body.dark .iso-string-base { stroke: #334155; }
+    .iso-string-flow { stroke: #533afd; stroke-width: 2; fill: none; stroke-linecap: round; stroke-dasharray: 6 10; animation: isoDashFlow 1.1s linear infinite; }
+    .iso-string-flow.db { stroke: #ea2261; animation-duration: 0.95s; }
+    @keyframes isoDashFlow { to { stroke-dashoffset: -32; } }
+    .iso-node { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease; cursor: pointer; }
+    .iso-node.active { transform: translateY(-3px); }
+    #landingView .lv-wf-card {
+      background: #ffffff; border: 1px solid #e3e8ee; border-radius: 16px;
+      padding: 28px; margin-top: 18px; box-shadow: none;
+    }
+    #landingView .lv-step {
+      background: #f6f9fc; border: 1px solid #e3e8ee; border-radius: 12px; padding: 18px;
+      transition: transform 0.22s ease;
+    }
+    #landingView .lv-step:hover { transform: translateY(-2px); }
+    body.dark #landingView .lv-hero, body.dark #landingView .lv-wf-card { background: #16181f; border-color: rgba(255, 255, 255, 0.08); box-shadow: none; }
+    body.dark #landingView .lv-title { color: #f8fafc; }
+    body.dark #landingView .lv-desc, body.dark #landingView .lv-demo-box { color: #94a3b8; }
+    body.dark #landingView .lv-badge { background: #162238; border-color: #273951; color: #a5b4fc; }
+    body.dark #landingView .lv-btn-secondary { background: #162238; color: #f8fafc; border-color: #273951; }
+    body.dark #landingView .lv-demo-box, body.dark #landingView .lv-step { background: #131f33; border-color: #273951; }
+    @media (prefers-reduced-motion: reduce) {
+      #landingView .lv-hero::before, #landingView .lv-badge, #landingView .lv-title, #landingView .lv-desc, #landingView .lv-actions, #landingView #heroIsoWrap { animation: none !important; }
+    }
+
+    .slot-wrap { display: inline-flex; align-items: baseline; overflow: hidden; height: 1.2em; line-height: 1.2em; vertical-align: bottom; }
+    .slot-col { display: inline-block; height: 1.2em; overflow: hidden; position: relative; }
+    .slot-strip { display: flex; flex-direction: column; will-change: transform; transition: transform 2.2s cubic-bezier(0.12, 0.9, 0.22, 1); }
+    .slot-strip span { height: 1.2em; line-height: 1.2em; display: block; text-align: center; }
+    .ov-stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .ov-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .ov-stat-grid { grid-template-columns: 1fr; } }
+    .ov-stat-main { grid-column: span 2; padding: 26px 26px !important; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    @media (max-width: 560px) { .ov-stat-main { grid-column: span 1; } }
+    .ov-stat-card { padding: 24px 22px !important; }
+    .ov-stat-card .stat-label, .ov-stat-main .stat-label { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .ov-stat-main .stat-val { font-size: 36px !important; font-weight: 700; margin-top: 10px !important; letter-spacing: -0.025em; color: var(--text); font-variant-numeric: tabular-nums; }
+    .ov-stat-card .stat-val { font-size: 34px !important; font-weight: 700; margin-top: 10px !important; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+    .inr-sym { font-size: 0.72em; font-weight: 500; margin-right: 2px; vertical-align: baseline; }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+  <canvas id="heroLinesCanvas" aria-hidden="true"></canvas>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>NEXUS Pay</span>
+        <span class="sim-pill">Aegis-3 &bull; Read-Only</span>
+        <span class="live-dot" title="Live auto-sync active"></span>
+      </div>
+      <div class="nav">
+        <div id="navTabs" class="nav hidden"></div>
+        <button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme" style="padding:7px 10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.35s cubic-bezier(0.22,1.25,0.36,1);"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="headerSignInBtn" class="primary" onclick="showAuth('login')">Sign In</button>
+        <button id="logoutBtn" class="hidden" onclick="logout()">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="landingView">
+      <div class="lv-hero" style="overflow:hidden;">
+        <div style="min-width:0;">
+          <span class="lv-badge">Aegis-3 &bull; 5-Layer Fraud &amp; AML Engine</span>
+          <h1 class="lv-title">Stop fraud before money leaves.<br/>Every decision explained in 18ms.</h1>
+          <p class="lv-desc">NEXUS Pay inspects every simulated transaction across your Spending DNA, receiver mule-graph, session telemetry, and calibrated Aegis-3 ML&mdash;giving you clear, human-readable reasons.</p>
+          <div class="lv-actions" style="margin-bottom:0;">
+            <button class="lv-btn-primary" onclick="showAuth('register')">Let's Get Started &rarr;</button>
+          </div>
+        </div>
+
+        <div id="heroIsoWrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px;">
+            <span class="mono" style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.04em;">FIG 1 &bull; LIVE SYSTEM FLOW</span>
+            <span id="heroFlowStage" class="mono" style="font-size:11px;font-weight:600;color:#533afd;">1/5 Payment Sim</span>
+          </div>
+          <svg id="heroIsoSvg" viewBox="25 68 560 268" style="width:100%;height:auto;display:block;" role="img" aria-label="Isometric 3D diagram of NEXUS Pay 5-stage fraud detection">
+            <defs>
+              <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#003770" flood-opacity="0.10"/>
+              </filter>
+            </defs>
+
+            <!-- Connecting Strings (Cables + Animated Flowing Data Pulses) -->
+            <path id="str-12" class="iso-string-base" d="M 158 214 C 185 202, 192 154, 210 140"/>
+            <path class="iso-string-flow" d="M 158 214 C 185 202, 192 154, 210 140"/>
+
+            <path id="str-23" class="iso-string-base" d="M 260 140 C 288 150, 298 168, 320 178"/>
+            <path class="iso-string-flow" d="M 260 140 C 288 150, 298 168, 320 178"/>
+
+            <path id="str-34" class="iso-string-base" d="M 390 162 C 428 148, 452 132, 482 116"/>
+            <path class="iso-string-flow db" d="M 390 162 C 428 148, 452 132, 482 116"/>
+
+            <path id="str-35" class="iso-string-base" d="M 390 186 C 426 206, 444 232, 470 250"/>
+            <path class="iso-string-flow" d="M 390 186 C 426 206, 444 232, 470 250"/>
+
+            <!-- 1. Laptop: Payment Simulator -->
+            <g id="iso-obj-1" class="iso-node" filter="url(#softShadow)">
+              <polygon points="40,220 110,185 180,220 110,255" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <polygon points="40,220 110,255 110,262 40,227" fill="var(--border)"/>
+              <polygon points="110,255 180,220 180,227 110,262" fill="var(--muted)" opacity="0.3"/>
+              <polygon points="62,216 110,192 158,216 110,240" fill="#e3e8ee" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="62,216 110,240 110,245 62,221" fill="#cbd5e1" stroke="#64748d" stroke-width="1"/>
+              <polygon points="110,240 158,216 158,221 110,245" fill="#94a3b8" stroke="#64748d" stroke-width="1"/>
+              <polygon points="80,214 110,199 140,214 110,229" fill="#94a3b8" opacity="0.55"/>
+              <polygon points="100,228 110,223 120,228 110,233" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8"/>
+              <polygon points="110,192 158,216 158,162 110,138" fill="#0d253d" stroke="#273951" stroke-width="1.2"/>
+              <polygon points="115,188 153,207 153,165 115,146" fill="#ffffff"/>
+              <line x1="120" y1="162" x2="148" y2="176" stroke="#533afd" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="120" y1="171" x2="142" y2="182" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="120" y1="179" x2="146" y2="192" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="158" cy="214" r="3" fill="#533afd" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <!-- 2. Router Box: Login & PIN Check -->
+            <g id="iso-obj-2" class="iso-node" filter="url(#softShadow)">
+              <polygon points="195,140 235,120 275,140 235,160" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <polygon points="195,140 235,160 235,166 195,146" fill="var(--border)"/>
+              <polygon points="235,160 275,140 275,146 235,166" fill="var(--muted)" opacity="0.3"/>
+              <polygon points="210,126 235,113.5 260,126 235,138.5" fill="#f6f9fc" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="210,126 235,138.5 235,152.5 210,140" fill="#e3e8ee" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="235,138.5 260,126 260,140 235,152.5" fill="#94a3b8" stroke="#64748d" stroke-width="1.2"/>
+              <line x1="224" y1="119" x2="224" y2="96" stroke="#0d253d" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="246" y1="119" x2="246" y2="98" stroke="#0d253d" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="218" cy="138" r="1.7" fill="#059669"/>
+              <circle cx="224" cy="141" r="1.7" fill="#533afd"/>
+              <circle cx="230" cy="144" r="1.7" fill="#ea2261"/>
+              <circle cx="210" cy="140" r="3" fill="#533afd" stroke="#fff" stroke-width="1"/>
+              <circle cx="260" cy="140" r="3" fill="#533afd" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <!-- 3. Tall White Server: Aegis-3 Engine (5 Layers A-E) -->
+            <g id="iso-obj-3" class="iso-node" filter="url(#softShadow)">
+              <polygon points="300,198 355,170.5 410,198 355,225.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <polygon points="300,198 355,225.5 355,233.5 300,206" fill="var(--border)"/>
+              <polygon points="355,225.5 410,198 410,206 355,233.5" fill="var(--muted)" opacity="0.3"/>
+              <polygon points="320,116 355,98.5 390,116 355,133.5" fill="#ffffff" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="320,116 355,133.5 355,209.5 320,192" fill="#e3e8ee" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="355,133.5 390,116 390,192 355,209.5" fill="#cbd5e1" stroke="#64748d" stroke-width="1.2"/>
+              <polygon points="324,126 351,139.5 351,146.5 324,133" fill="#0d253d"/>
+              <polygon points="324,138 351,151.5 351,158.5 324,145" fill="#0d253d"/>
+              <polygon points="324,150 351,163.5 351,170.5 324,157" fill="#0d253d"/>
+              <polygon points="324,162 351,175.5 351,182.5 324,169" fill="#0d253d"/>
+              <polygon points="324,174 351,187.5 351,194.5 324,181" fill="#0d253d"/>
+              <circle id="heroLedA" cx="347" cy="141" r="1.8" fill="#475569"/>
+              <circle id="heroLedB" cx="347" cy="153" r="1.8" fill="#475569"/>
+              <circle id="heroLedC" cx="347" cy="165" r="1.8" fill="#475569"/>
+              <circle id="heroLedD" cx="347" cy="177" r="1.8" fill="#475569"/>
+              <circle id="heroLedE" cx="347" cy="189" r="1.8" fill="#475569"/>
+              <circle cx="320" cy="178" r="3" fill="#533afd" stroke="#fff" stroke-width="1"/>
+              <circle cx="390" cy="162" r="3" fill="#ea2261" stroke="#fff" stroke-width="1"/>
+              <circle cx="390" cy="186" r="3" fill="#533afd" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <!-- 4. Terracotta Vault: DB & Mule Graph -->
+            <g id="iso-obj-4" class="iso-node" filter="url(#softShadow)">
+              <polygon points="465,125 515,100 565,125 515,150" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <polygon points="465,125 515,150 515,157 465,132" fill="var(--border)"/>
+              <polygon points="515,150 565,125 565,132 515,157" fill="var(--muted)" opacity="0.3"/>
+              <polygon points="482,94 515,77.5 548,94 515,110.5" fill="#f472b6" stroke="#9d174d" stroke-width="1.2"/>
+              <polygon points="482,94 515,110.5 515,138.5 482,122" fill="#ea2261" stroke="#9d174d" stroke-width="1.2"/>
+              <polygon points="515,110.5 548,94 548,122 515,138.5" fill="#be123c" stroke="#9d174d" stroke-width="1.2"/>
+              <polygon points="486,103 511,115.5 511,121.5 486,109" fill="#0d253d"/>
+              <polygon points="486,113 511,125.5 511,131.5 486,119" fill="#0d253d"/>
+              <circle id="heroLedDb" cx="507" cy="116" r="1.8" fill="#fde047"/>
+              <circle cx="482" cy="116" r="3" fill="#ea2261" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <!-- 5. Dark Navy Server: Decision Gate & Portal -->
+            <g id="iso-obj-5" class="iso-node" filter="url(#softShadow)">
+              <polygon points="450,270 505,242.5 560,270 505,297.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <polygon points="450,270 505,297.5 505,305.5 450,278" fill="var(--border)"/>
+              <polygon points="505,297.5 560,270 560,278 505,305.5" fill="var(--muted)" opacity="0.3"/>
+              <polygon points="470,201 505,183.5 540,201 505,218.5" fill="#273951" stroke="#0d253d" stroke-width="1.2"/>
+              <polygon points="470,201 505,218.5 505,282.5 470,265" fill="#0d253d" stroke="#0d253d" stroke-width="1.2"/>
+              <polygon points="505,218.5 540,201 540,265 505,282.5" fill="#1c1e54" stroke="#0d253d" stroke-width="1.2"/>
+              <polygon points="474,211 501,224.5 501,231.5 474,218" fill="#06121e"/>
+              <polygon points="474,223 501,236.5 501,243.5 474,230" fill="#06121e"/>
+              <polygon points="474,235 501,248.5 501,255.5 474,242" fill="#06121e"/>
+              <polygon points="474,247 501,260.5 501,267.5 474,254" fill="#06121e"/>
+              <circle id="heroGateLed" cx="497" cy="226" r="2.2" fill="#22c55e"/>
+              <circle cx="470" cy="250" r="3" fill="#22c55e" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <!-- Live Travelling Data Packets on Strings -->
+            <g>
+              <circle id="heroPktHalo" cx="158" cy="214" r="7" fill="#533afd" opacity="0.22"/>
+              <circle id="heroPktCore" cx="158" cy="214" r="4.2" fill="#533afd" stroke="#ffffff" stroke-width="1.6"/>
+            </g>
+
+            <!-- Aligned Numbered Labels (all consistently below each platform) -->
+            <g font-size="9.5" font-weight="600">
+              <circle cx="62" cy="278" r="8" fill="#533afd"/><text x="62" y="281" text-anchor="middle" fill="#fff">1</text><text x="75" y="281" fill="var(--text)">Payment Sim</text>
+              <circle cx="195" cy="182" r="8" fill="#533afd"/><text x="195" y="185" text-anchor="middle" fill="#fff">2</text><text x="208" y="185" fill="var(--text)">Login &amp; PIN</text>
+              <circle cx="310" cy="249" r="8" fill="#533afd"/><text x="310" y="252" text-anchor="middle" fill="#fff">3</text><text x="323" y="252" fill="var(--text)">Aegis-3 Core</text>
+              <circle cx="472" cy="172" r="8" fill="#ea2261"/><text x="472" y="175" text-anchor="middle" fill="#fff">4</text><text x="485" y="175" fill="var(--text)">DB &amp; Graph</text>
+              <circle cx="458" cy="323" r="8" fill="#0d253d"/><text x="458" y="326" text-anchor="middle" fill="#fff">5</text><text x="471" y="326" fill="var(--text)">Decision Gate</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Workflow Section -->
+      <div class="lv-mission-wrap">
+        <section class="lv-liquid-section">
+        <span class="lv-badge">Our Mission &amp; Complete Workflow</span>
+        <h2 style="font-size:34px;font-weight:300;letter-spacing:-0.03em;margin:14px 0 12px;line-height:1.15;">Stopping coerced scams, account takeovers, and mule rings before money leaves.</h2>
+        <p class="lv-desc" style="max-width:760px;font-size:16px;margin-bottom:40px;">Traditional fraud systems only ask "is this card stolen?" NEXUS Pay combines behavioral DNA, real-time NetworkX money-flow graphs, session telemetry, and explainable Aegis-3 machine learning—so both customers and analysts see <em>why</em> a payment was cleared or stopped.</p>
+
+        <div style="display:flex;flex-direction:column;gap:28px;border-left:2px solid var(--border);padding-left:24px;">
+          <div>
+            <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">01 &mdash; SIMULATE &amp; AUTHENTICATE</div>
+            <h3 style="margin:4px 0 6px;font-size:20px;font-weight:500;">Payment Simulator (<code class="mono">simulator_ui.py</code>)</h3>
+            <p style="margin:0;color:var(--muted);max-width:740px;">A sender logs in with their password and 4-digit PIN, selects a receiver (normal user or bad actor), and submits either a preset attack (<code class="mono">ato</code>, <code class="mono">coerced_scam</code>, <code class="mono">structuring</code>, <code class="mono">mule_ring</code>) or custom signals.</p>
+          </div>
+          <div>
+            <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">02 &mdash; HISTORICAL CONTEXT &amp; GRAPH</div>
+            <h3 style="margin:4px 0 6px;font-size:20px;font-weight:500;">SQLite Vault &amp; NetworkX Mule Graph (<code class="mono">db.py</code>)</h3>
+            <p style="margin:0;color:var(--muted);max-width:740px;">Before scoring, <code class="mono">get_recent_history(limit=200)</code> loads the last 200 transactions from <code class="mono">nexus_final.db</code> to construct a directed flow graph—spotting 2-hop mule proximity, campaign spikes, layering hops, and round-tripping cycles.</p>
+          </div>
+          <div>
+            <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">03 &mdash; 5-LAYER AEGIS-3 SCORING</div>
+            <h3 style="margin:4px 0 6px;font-size:20px;font-weight:500;">Ensemble + Conformal Bounds + SHAP (<code class="mono">aegis_model.py</code>)</h3>
+            <p style="margin:0;color:var(--muted);max-width:740px;">Aegis-3 evaluates 22 features across deterministic rules, calibrated <code class="mono">HistGradientBoostingClassifier</code>, <code class="mono">IsolationForest</code>, and an <code class="mono">MLPRegressor</code> autoencoder, then computes a conformal p-value, model disagreement, top-4 SHAP reasons, and counterfactuals.</p>
+          </div>
+          <div>
+            <div class="mono" style="font-size:12px;color:#533afd;font-weight:700;">04 &mdash; DECISION GATE &amp; LIVE PORTAL</div>
+            <h3 style="margin:4px 0 6px;font-size:20px;font-weight:500;">6 Graded Actions &amp; Real-Time SSE (<code class="mono">app.py</code>)</h3>
+            <p style="margin:0;color:var(--muted);max-width:740px;">The payment is routed to <code class="mono">ALLOW</code>, <code class="mono">WARN_USER</code>, <code class="mono">REQUIRE_BIOMETRIC</code>, <code class="mono">REQUIRE_OTP</code>, <code class="mono">HOLD_REVIEW</code>, or <code class="mono">BLOCK</code>, saved to the audit log, streamed live to this read-only portal via <code class="mono">/api/stream</code>, and opened for user confirmation or fraud reporting.</p>
+          </div>
+        </div>
+        </section>
+      </div>
+    
+      <!-- Scenarios We Stop -->
+      <section style="margin:36px 0;padding:0;">
+        <span class="lv-badge">Threat Coverage</span>
+        <h2 style="font-size:30px;font-weight:300;letter-spacing:-0.025em;margin:12px 0 8px;">Four core attack patterns Aegis-3 catches in real time</h2>
+        <p class="lv-desc" style="max-width:740px;margin-bottom:24px;">Instead of a simple yes/no rule, every transaction is evaluated across behavioral, device, and graph-based threat vectors.</p>
+        <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:0;">
+          <div class="lv-step"><div class="mono" style="font-size:11px;color:#ea2261;font-weight:700;">HOLD_REVIEW / BLOCK</div><h3 style="margin:6px 0;font-size:16px;">Account Takeover (ATO)</h3><p style="margin:0;font-size:13px;color:var(--muted);">Detects sudden 5x+ spending spikes, unfamiliar devices, high 1h velocity, and new payees added right before a drain.</p></div>
+          <div class="lv-step"><div class="mono" style="font-size:11px;color:#ea2261;font-weight:700;">BLOCK</div><h3 style="margin:6px 0;font-size:16px;">Coerced Remote Scam</h3><p style="margin:0;font-size:13px;color:var(--muted);">Flags active remote-desktop or screen-sharing sessions combined with high scam-pressure signals and critical balance depletion.</p></div>
+          <div class="lv-step"><div class="mono" style="font-size:11px;color:#9b6829;font-weight:700;">REQUIRE_OTP</div><h3 style="margin:6px 0;font-size:16px;">Structuring &amp; Layering</h3><p style="margin:0;font-size:13px;color:var(--muted);">Spots repeated transfers just under the INR 50,000 new-payee cap and multi-hop layering chains in the NetworkX graph.</p></div>
+          <div class="lv-step"><div class="mono" style="font-size:11px;color:#533afd;font-weight:700;">HOLD_REVIEW</div><h3 style="margin:6px 0;font-size:16px;">Mule-Ring Syndicates</h3><p style="margin:0;font-size:13px;color:var(--muted);">Tracks 2-hop proximity to flagged accounts, fan-in funnels, campaign spikes, and round-tripping money cycles.</p></div>
+        </div>
+      </section>
+
+      <!-- Inside Aegis-3 & 6-Action Gate -->
+      <section style="margin:32px 0 24px;padding:32px;border:1px solid var(--border);border-radius:16px;background:var(--surface);">
+        <div class="grid-2" style="gap:28px;align-items:center;">
+          <div>
+            <span class="lv-badge">Inside Aegis-3 v3.0.0</span>
+            <h2 style="font-size:26px;font-weight:300;letter-spacing:-0.02em;margin:12px 0 8px;">22 Features. 4 Models. 6 Graded Actions.</h2>
+            <p class="lv-desc" style="margin-bottom:14px;">Every decision combines deterministic safety rules with a calibrated <code class="mono">HistGradientBoostingClassifier</code>, <code class="mono">IsolationForest</code>, and <code class="mono">MLPRegressor</code> autoencoder—plus split conformal p-values and SHAP explanations.</p>
+            <button class="lv-btn-primary" onclick="showAuth('register')">Let's Get Started &rarr;</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--subtle);"><span class="badge ALLOW">ALLOW</span><span class="mono" style="color:var(--muted);">Risk &lt; 0.18 &bull; Cleared immediately</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--subtle);"><span class="badge WARN_USER">WARN_USER</span><span class="mono" style="color:var(--muted);">0.18 &ndash; 0.35 &bull; Caution prompt shown</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--subtle);"><span class="badge REQUIRE_BIOMETRIC">REQUIRE_BIOMETRIC</span><span class="mono" style="color:var(--muted);">0.35 &ndash; 0.52 &bull; Biometric step-up</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--subtle);"><span class="badge REQUIRE_OTP">REQUIRE_OTP</span><span class="mono" style="color:var(--muted);">0.52 &ndash; 0.72 or high model disagreement</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--subtle);"><span class="badge HOLD_REVIEW">HOLD_REVIEW</span><span class="mono" style="color:var(--muted);">0.72 &ndash; 0.85 &bull; Held for analyst review</span></div>
+            <div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--subtle);"><span class="badge BLOCK">BLOCK</span><span class="mono" style="color:var(--muted);">&ge; 0.85 or hard rule trigger</span></div>
+          </div>
+        </div>
+      </section>
+</div>
+
+<div id="loginView" class="card login-box hidden">
+      <button onclick="showLanding()" style="margin-bottom:14px;padding:5px 12px;font-size:12px;">&larr; Back</button>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button id="tabSignIn" class="primary" onclick="setAuthMode('login')" style="flex:1;">Sign In</button>
+        <button id="tabRegister" onclick="setAuthMode('register')" style="flex:1;">Create Account</button>
+      </div>
+      <p id="authHint" style="font-size:13px;color:var(--muted);margin:0 0 14px;">Customer: <code class="mono">Shiva</code> / <code class="mono">shiva@123</code><br/>Admin: <code class="mono">admin</code> / <code class="mono">admin123</code></p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="loginUser" placeholder="Username" value="Shiva" />
+        <input id="regName" class="hidden" placeholder="Full Name" />
+        <input id="loginPass" type="password" placeholder="Password" value="shiva@123" />
+        <input id="regPin" class="hidden" type="password" placeholder="4-digit Payment PIN (default 1234)" maxlength="4" />
+        <button id="authSubmitBtn" class="primary" onclick="submitAuth()" style="margin-top:4px;">Sign In</button>
+        <div id="loginErr" style="color:var(--block);font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div id="appView" class="hidden"></div>
+    <div id="postLoginAnatomy" class="card hidden" style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <div class="stat-label">Live System Anatomy &bull; Click any object</div>
+          <h3 style="margin:2px 0 0;font-size:16px;">Inside Your Protection &amp; Learning Loop</h3>
+        </div>
+        <span id="postAnatomyReadout" class="mono" style="font-size:12px;color:var(--accent);">1. Simulator &rarr; 2. Auth/PIN &rarr; 3. Aegis-3 &harr; 4. DB/Graph &rarr; 5. Portal</span>
+      </div>
+      <svg viewBox="0 0 640 350" style="width:100%;max-width:860px;margin:0 auto;height:auto;display:block;" role="img" aria-label="Detailed 3D isometric protection loop">
+        <defs>
+          <filter id="postShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.08"/>
+          </filter>
+          <path id="postLoopPath" d="M 165 185 C 195 160, 210 140, 235 135 L 275 145 L 325 170 L 385 165 L 470 128 L 385 165 L 380 198 C 405 225, 425 235, 455 242"/>
+        </defs>
+
+        <!-- Thick Grey Connecting Cables -->
+        <path d="M 165 185 C 195 160, 210 140, 235 135" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M 275 145 L 325 170" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M 385 165 L 470 128" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M 380 198 C 405 225, 425 235, 455 242" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- Animated Data Packet -->
+        <circle r="5" fill="#533afd" stroke="#ffffff" stroke-width="2">
+          <animateMotion dur="4.5s" repeatCount="indefinite"><mpath href="#postLoopPath"/></animateMotion>
+        </circle>
+
+        <!-- 1. Laptop: Simulator (fuller proportions) -->
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='1. Simulator (simulator_ui.py): Submits payment with password + PIN'">
+          <polygon points="32,214 115,170 198,214 115,258" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <polygon points="52,208 115,174 178,208 115,242" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="74,206 115,184 156,206 115,228" fill="#9ca3af" opacity="0.65"/>
+          <polygon points="102,226 115,219 128,226 115,233" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8"/>
+          <polygon points="115,174 178,208 178,136 115,102" fill="#1f2937" stroke="#374151" stroke-width="1.2"/>
+          <polygon points="121,170 172,198 172,141 121,113" fill="#f9fafb"/>
+          <text x="146" y="150" text-anchor="middle" fill="#0d253d" font-size="7" font-weight="700" transform="skewY(26) translate(0,-66)">NEXUS Sim</text>
+          <line x1="127" y1="156" x2="165" y2="176" stroke="#533afd" stroke-width="2.2">
+            <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/>
+          </line>
+        </g>
+
+        <!-- 2. Router Box: Auth & SSE Stream -->
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='2. Auth &amp; Stream: PBKDF2 login, HMAC session &amp; /api/stream SSE'">
+          <polygon points="205,135 250,113 295,135 250,157" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <polygon points="218,128 250,112 282,128 250,144" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="218,128 250,144 250,156 218,140" fill="#d1d5db" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="250,144 282,128 282,140 250,156" fill="#9ca3af" stroke="#6b7280" stroke-width="1.2"/>
+          <line x1="238" y1="118" x2="238" y2="92" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="262" y1="118" x2="262" y2="94" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="226" cy="138" r="1.8" fill="#10b981"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
+          <circle cx="232" cy="141" r="1.8" fill="#533afd"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.1s" repeatCount="indefinite"/></circle>
+        </g>
+
+        <!-- 3. Tall White Server: Aegis-3 Engine (Moving A-E Slots) -->
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='3. Aegis-3 Engine: Scores 22 features across Layers A-E in 18ms'">
+          <polygon points="295,195 355,165 415,195 355,225" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <polygon points="315,125 355,105 395,125 355,145" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="315,125 355,145 355,215 315,195" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="355,145 395,125 395,195 355,215" fill="#d1d5db" stroke="#6b7280" stroke-width="1.2"/>
+          <polygon points="319,134 351,150 351,157 319,141" fill="#1f2937"/>
+          <polygon points="319,145 351,161 351,168 319,152" fill="#1f2937"/>
+          <polygon points="319,156 351,172 351,179 319,163" fill="#1f2937"/>
+          <polygon points="319,167 351,183 351,190 319,174" fill="#1f2937"/>
+          <polygon points="319,178 351,194 351,201 319,185" fill="#1f2937"/>
+          <circle cx="347" cy="152" r="1.5" fill="#34d399"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/></circle>
+          <circle cx="347" cy="174" r="1.5" fill="#38bdf8"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+          <circle cx="347" cy="196" r="1.5" fill="#f59e0b"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+        </g>
+
+        <!-- 4. Terracotta Box: SQLite Audit DB & Graph -->
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='4. nexus_final.db: Feeds 200 txns to graph &amp; stores user reports'">
+          <polygon points="455,130 510,103 565,130 510,157" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <polygon points="472,102 510,84 548,102 510,120" fill="#e08b6d" stroke="#9a3412" stroke-width="1.2"/>
+          <polygon points="472,102 510,120 510,148 472,130" fill="#d97757" stroke="#9a3412" stroke-width="1.2"/>
+          <polygon points="510,120 548,102 548,130 510,148" fill="#b45339" stroke="#9a3412" stroke-width="1.2"/>
+          <polygon points="476,110 506,125 506,131 476,116" fill="#1f2937"/>
+          <polygon points="476,120 506,135 506,141 476,126" fill="#1f2937"/>
+        </g>
+
+        <!-- 5. Dark Green Server: Portal & Reports -->
+        <g style="cursor:pointer;" filter="url(#postShadow)" onclick="document.getElementById('postAnatomyReadout').textContent='5. Read-Only Portal: Displays SHAP reasons &amp; saves user reports'">
+          <polygon points="435,275 495,245 555,275 495,305" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <polygon points="455,210 495,190 535,210 495,230" fill="#2d6a4f" stroke="#1b4332" stroke-width="1.2"/>
+          <polygon points="455,210 495,230 495,295 455,275" fill="#1f4d3a" stroke="#1b4332" stroke-width="1.2"/>
+          <polygon points="495,230 535,210 535,275 495,295" fill="#143628" stroke="#1b4332" stroke-width="1.2"/>
+          <polygon points="459,220 491,236 491,243 459,227" fill="#0b1f17"/>
+          <polygon points="459,232 491,248 491,255 459,239" fill="#0b1f17"/>
+          <polygon points="459,244 491,260 491,267 459,251" fill="#0b1f17"/>
+          <polygon points="459,256 491,272 491,279 459,263" fill="#0b1f17"/>
+        </g>
+
+        <!-- Numbered Round Labels (1 to 5) -->
+        <g font-size="9" font-weight="600">
+          <circle cx="72" cy="280" r="8" fill="#1f4d3a"/><text x="72" y="283" text-anchor="middle" fill="#fff">1</text><text x="86" y="283" fill="var(--text)">Simulator</text>
+          <circle cx="215" cy="175" r="8" fill="#1f4d3a"/><text x="215" y="178" text-anchor="middle" fill="#fff">2</text><text x="229" y="178" fill="var(--text)">Auth &amp; SSE</text>
+          <circle cx="315" cy="248" r="8" fill="#1f4d3a"/><text x="315" y="251" text-anchor="middle" fill="#fff">3</text><text x="329" y="251" fill="var(--text)">Aegis-3</text>
+          <circle cx="468" cy="78" r="8" fill="#d97757"/><text x="468" y="81" text-anchor="middle" fill="#fff">4</text><text x="482" y="81" fill="var(--text)">Audit DB</text>
+          <circle cx="465" cy="332" r="8" fill="#1f4d3a"/><text x="465" y="335" text-anchor="middle" fill="#fff">5</text><text x="479" y="335" fill="var(--text)">Web Portal</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    // Static GitHub Pages API shim (runs when no FastAPI backend is present)
+    (() => {
+      const DEMO_TXNS = [
+        { txn_id: 'TXN-AD862CB746', sender_id: 'Shiva', receiver_id: 'Neha_Drop', amount: 64000, decision: 'REQUIRE_OTP', risk_score: 0.642, user_report: '', ts: '2026-12-14 23:41:10', reasons: [['Structuring near 50k cap', 0.28], ['New payee velocity', 0.19], ['7d vs 30d spend shift', 0.12], ['Device trust', -0.05]], layers: { user_dna: 0.58, graph: 0.44, session: 0.21, ensemble: 0.64, conformal_p: 0.08 } },
+        { txn_id: 'TXN-015541451B', sender_id: 'Shiva', receiver_id: 'Neha_Drop', amount: 64000, decision: 'HOLD_REVIEW', risk_score: 0.785, user_report: '', ts: '2026-12-14 23:39:02', reasons: [['Repeated structuring', 0.34], ['2-hop mule proximity', 0.26], ['1h velocity spike', 0.15], ['Known device', -0.04]], layers: { user_dna: 0.66, graph: 0.72, session: 0.31, ensemble: 0.79, conformal_p: 0.04 } },
+        { txn_id: 'TXN-7D2E9129E7', sender_id: 'Shiva', receiver_id: 'Karan_Phish', amount: 250000, decision: 'BLOCK', risk_score: 0.941, user_report: 'FRAUD', ts: '2026-12-14 22:15:44', reasons: [['Remote access active', 0.41], ['Flagged mule receiver', 0.31], ['Balance depletion 83%', 0.18], ['Coerced scam pattern', 0.14]], layers: { user_dna: 0.82, graph: 0.89, session: 0.92, ensemble: 0.94, conformal_p: 0.01 } },
+        { txn_id: 'TXN-9F6CA51E02', sender_id: 'Shiva', receiver_id: 'Ananya_Store', amount: 4200, decision: 'ALLOW', risk_score: 0.062, user_report: '', ts: '2026-12-14 19:08:11', reasons: [['Trusted payee', -0.22], ['Normal DNA ratio', -0.14], ['Clean session', -0.08], ['Low amount', -0.04]], layers: { user_dna: 0.08, graph: 0.03, session: 0.04, ensemble: 0.06, conformal_p: 0.74 } },
+        { txn_id: 'TXN-3B6626F7D2', sender_id: 'Shiva', receiver_id: 'Vikram_Mule', amount: 2293000, decision: 'BLOCK', risk_score: 0.968, user_report: '', ts: '2026-12-14 17:52:09', reasons: [['Mule ring fan-in', 0.44], ['2-hop AML cycle', 0.29], ['Extreme amount spike', 0.21], ['Model consensus high', 0.09]], layers: { user_dna: 0.91, graph: 0.95, session: 0.65, ensemble: 0.97, conformal_p: 0.01 } },
+        { txn_id: 'TXN-668BBCC7AE', sender_id: 'Shiva', receiver_id: 'Metro_Power', amount: 1850, decision: 'ALLOW', risk_score: 0.041, user_report: '', ts: '2026-12-14 11:20:05', reasons: [['Recurring utility', -0.25], ['Consistent baseline', -0.15], ['Zero graph risk', -0.09], ['Verified session', -0.05]], layers: { user_dna: 0.05, graph: 0.02, session: 0.03, ensemble: 0.04, conformal_p: 0.82 } }
+      ];
+      let demoUser = JSON.parse(localStorage.getItem('nexus_demo_user') || 'null');
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async (url, opts = {}) => {
+        if (typeof url === 'string' && url.startsWith('/api/')) {
+          const body = opts.body ? JSON.parse(opts.body) : {};
+          const jsonRes = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+          if (url === '/api/me') return demoUser ? jsonRes({ user: demoUser }) : jsonRes({ detail: 'Not signed in' }, 401);
+          if (url === '/api/login' || url === '/api/register') {
+            const name = (body.username || 'Shiva').trim() || 'Shiva';
+            demoUser = { username: name.toLowerCase(), name, role: name.toLowerCase() === 'admin' ? 'admin' : 'customer', balance: 120000 };
+            localStorage.setItem('nexus_demo_user', JSON.stringify(demoUser));
+            return jsonRes({ user: demoUser });
+          }
+          if (url === '/api/logout') { demoUser = null; localStorage.removeItem('nexus_demo_user'); return jsonRes({ ok: true }); }
+          if (url === '/api/transactions') return jsonRes({ items: DEMO_TXNS });
+          if (url.startsWith('/api/transactions/')) {
+            const id = url.split('/').pop();
+            const found = DEMO_TXNS.find(t => t.txn_id === id) || DEMO_TXNS[0];
+            return jsonRes({ item: found });
+          }
+          if (url === '/api/report') return jsonRes({ ok: true });
+          return jsonRes({ ok: true });
+        }
+        return origFetch(url, opts);
+      };
+      if (window.EventSource) {
+        const OrigES = window.EventSource;
+        window.EventSource = function(url) {
+          if (typeof url === 'string' && url.startsWith('/api/stream')) {
+            return { addEventListener() {}, close() {} };
+          }
+          return new OrigES(url);
+        };
+      }
+    })();
+  </script>
+  <script>
+    let ME = null, ITEMS = [], TAB = 'home', SELECTED_TXN = null, CHART_INST = null, SSE = null, AUTH_MODE = 'login';
+
+    const SUN_SVG = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    let _themeRot = 0;
+    function _syncThemeIcon(dark) {
+      const ic = document.getElementById('themeIcon');
+      if (!ic) return;
+      ic.innerHTML = dark ? SUN_SVG : MOON_SVG;
+      ic.style.transform = `rotate(${_themeRot}deg)`;
+    }
+    function toggleTheme() {
+      const dark = document.body.classList.toggle('dark');
+      localStorage.setItem('nexus_dark', dark ? '1' : '0');
+      _themeRot += 180;
+      _syncThemeIcon(dark);
+      if (TAB === 'dna') drawDNA();
+    }
+    if (localStorage.getItem('nexus_dark') === '1') {
+      document.body.classList.add('dark');
+      _syncThemeIcon(true);
+    }
+
+    
+    function showLanding() { document.getElementById('landingView').classList.remove('hidden'); document.getElementById('loginView').classList.add('hidden'); }
+    function showAuth(mode) { document.getElementById('landingView').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); setAuthMode(mode); }
+    function setAuthMode(mode) {
+      AUTH_MODE = mode;
+      const isReg = mode === 'register';
+      document.getElementById('tabSignIn').className = isReg ? '' : 'primary';
+      document.getElementById('tabRegister').className = isReg ? 'primary' : '';
+      document.getElementById('regName').classList.toggle('hidden', !isReg);
+      document.getElementById('regPin').classList.toggle('hidden', !isReg);
+      document.getElementById('authHint').classList.toggle('hidden', isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account' : 'Sign In';
+      document.getElementById('loginErr').textContent = '';
+      if (isReg) { document.getElementById('loginUser').value = ''; document.getElementById('loginPass').value = ''; }
+      else { document.getElementById('loginUser').value = 'Shiva'; document.getElementById('loginPass').value = 'shiva@123'; }
+    }
+
+    async function submitAuth() {
+      const btn = document.getElementById('authSubmitBtn');
+      const prev = btn.textContent;
+      btn.textContent = 'Please wait...';
+      const username = document.getElementById('loginUser').value, password = document.getElementById('loginPass').value;
+      const url = AUTH_MODE === 'register' ? '/api/register' : '/api/login';
+      const body = AUTH_MODE === 'register' ? { username, name: document.getElementById('regName').value, password, pin: document.getElementById('regPin').value || '1234' } : { username, password };
+      const res = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+      btn.textContent = prev;
+      if (!res.ok) { const err = await res.json().catch(() => ({})); document.getElementById('loginErr').textContent = err.detail || 'Authentication failed.'; return; }
+      ME = await res.json(); await initSession();
+    }
+
+    async function logout() {
+      await fetch('/api/logout', {method: 'POST'}); if (SSE) { SSE.close(); SSE = null; } ME = null;
+      document.getElementById('landingView').classList.remove('hidden');
+      document.getElementById('loginView').classList.add('hidden'); document.getElementById('appView').classList.add('hidden'); document.getElementById('postLoginAnatomy').classList.add('hidden');
+      document.getElementById('navTabs').classList.add('hidden'); document.getElementById('logoutBtn').classList.add('hidden'); document.getElementById('headerSignInBtn').classList.remove('hidden'); 
+    }
+
+    let _lastTopId = null;
+    async function refreshData(fromSSE = false) {
+      const res = await fetch('/api/payments?limit=200');
+      if (res.ok) {
+        const next = (await res.json()).items || [];
+        const topId = next[0]?.txn_id || null;
+        if (fromSSE && topId === _lastTopId) return;
+        _lastTopId = topId;
+        ITEMS = next;
+        renderTab();
+      }
+    }
+    async function initSession() {
+      document.getElementById('loginView').classList.add('hidden');
+      const appEl = document.getElementById('appView');
+      appEl.classList.remove('hidden'); document.getElementById('postLoginAnatomy').classList.remove('hidden');
+      appEl.innerHTML = '<div class="card"><div class="skeleton" style="width:40%;height:24px;"></div><div class="skeleton" style="width:85%;"></div><div class="skeleton" style="width:70%;"></div></div>';
+      document.getElementById('navTabs').classList.remove('hidden'); document.getElementById('logoutBtn').classList.remove('hidden'); document.getElementById('headerSignInBtn').classList.add('hidden'); 
+      const headlines = [
+        '5-layer fraud & AML shield active on your account.',
+        'Every transfer checked against your personal Spending DNA.',
+        '2-hop mule graph & conformal error bounds standing guard.',
+        'Real-time scam-pressure & anomaly detection enabled.',
+        'Your payments, verified across rules, graph, and Aegis-3 ML.'
+      ];
+      window._heroLine = headlines[Math.floor(Math.random() * headlines.length)];
+      TAB = ME.role === 'ADMIN' ? 'review' : 'home'; renderNav(); await refreshData();
+      if (SSE) SSE.close(); SSE = new EventSource('/api/stream'); SSE.onmessage = () => refreshData(true);
+    }
+
+    function renderNav() {
+      const tabs = ME.role === 'ADMIN' ? [['review','Review Queue'],['model','Meet Aegis-3'],['attack','Attack Lab'],['audit','Audit Trail']] : [['home','Overview'],['feed','Payments'],['dna','Spending DNA'],['payees','Payees']];
+      const nav = document.getElementById('navTabs');
+      nav.innerHTML = '<div class="tab-bubble" id="tabBubble"></div>' + tabs.map(([id, label]) => `<button data-tab="${id}" class="${TAB===id?'active-tab':''}" onclick="switchTab('${id}')">${label}</button>`).join('');
+      requestAnimationFrame(moveBubble);
+    }
+    function moveBubble() {
+      const active = document.querySelector('#navTabs button.active-tab'), bubble = document.getElementById('tabBubble');
+      if (active && bubble) { bubble.style.width = active.offsetWidth + 'px'; bubble.style.transform = `translateX(${active.offsetLeft}px)`; }
+    }
+    function switchTab(id) {
+      TAB = id; SELECTED_TXN = null;
+      document.querySelectorAll('#navTabs button').forEach(b => b.classList.toggle('active-tab', b.dataset.tab === id));
+      moveBubble(); renderTab();
+    }
+
+    function renderTab() {
+      const pa = document.getElementById('postLoginAnatomy');
+      if (pa) pa.classList.toggle('hidden', Boolean(SELECTED_TXN) || (TAB !== 'home' && TAB !== 'model'));
+      const el = document.getElementById('appView'); if (SELECTED_TXN) { renderStory(SELECTED_TXN); return; }
+      if (TAB === 'home') renderHome(el); else if (TAB === 'feed' || TAB === 'review' || TAB === 'audit') renderFeed(el);
+      else if (TAB === 'dna') renderDNA(el); else if (TAB === 'payees') renderPayees(el); else if (TAB === 'model') renderModel(el); else if (TAB === 'attack') renderAttackLab(el);
+    }
+
+    function slotRoll(el, target, prefix = '', baseDelay = 0) {
+      if (!el) return;
+      const finalStr = Number(target || 0).toLocaleString('en-IN');
+      el.innerHTML = '';
+      if (prefix) {
+        const pre = document.createElement('span');
+        pre.textContent = prefix;
+        pre.className = 'inr-sym';
+        el.appendChild(pre);
+      }
+      const wrap = document.createElement('span');
+      wrap.className = 'slot-wrap';
+      const strips = [];
+
+      [...finalStr].forEach((ch, idx) => {
+        if (!/[0-9]/.test(ch)) {
+          const sep = document.createElement('span');
+          sep.textContent = ch;
+          wrap.appendChild(sep);
+          return;
+        }
+        const digit = Number(ch);
+        const fromTop = idx % 2 === 1;
+        const col = document.createElement('span');
+        col.className = 'slot-col';
+        const strip = document.createElement('span');
+        strip.className = 'slot-strip';
+        strip.style.transition = 'none';
+
+        const seq = [];
+        for (let r = 0; r < 2; r++) for (let d = 0; d <= 9; d++) seq.push(d);
+        seq.push(digit);
+        if (fromTop) seq.reverse();
+
+        strip.innerHTML = seq.map(d => `<span>${d}</span>`).join('');
+        const startIdx = fromTop ? seq.length - 1 : 0;
+        const endIdx = fromTop ? 0 : seq.length - 1;
+        strip.style.transform = `translateY(${-startIdx * 1.2}em)`;
+
+        col.appendChild(strip);
+        wrap.appendChild(col);
+        strips.push({ strip, startIdx, endIdx, delay: baseDelay + idx * 80 });
+      });
+
+      el.appendChild(wrap);
+      const t0 = performance.now();
+      const dur = 1800;
+      function anim(now) {
+        let done = true;
+        strips.forEach(s => {
+          const elapsed = now - t0 - s.delay;
+          if (elapsed <= 0) { done = false; return; }
+          const p = Math.min(1, elapsed / dur);
+          const ease = 1 - Math.pow(1 - p, 4);
+          const cur = s.startIdx + (s.endIdx - s.startIdx) * ease;
+          s.strip.style.transform = `translateY(${-cur * 1.2}em)`;
+          if (p < 1) done = false;
+        });
+        if (!done) requestAnimationFrame(anim);
+      }
+      requestAnimationFrame(anim);
+    }
+
+    function renderHome(el) {
+      const stopped = ITEMS.filter(t => t.decision === 'BLOCK' || t.decision === 'HOLD_REVIEW');
+      const protectedAmt = stopped.reduce((s, t) => s + Number(t.amount), 0);
+      const userName = ME?.name || ME?.username || 'there';
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding:4px 2px;">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em;">Welcome back, ${userName}</h2>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:3px;font-size:13px;color:var(--muted);">
+              <span class="live-dot"></span><span>Protection active</span>
+            </div>
+          </div>
+        </div>
+        <div class="ov-stat-grid">
+          <div class="card ov-stat-main">
+            <div>
+              <div class="stat-label">Money protected</div>
+              <div class="stat-val" id="statProtected"><span class="inr-sym">&#8377;</span>0</div>
+            </div>
+          </div>
+          <div class="card ov-stat-card"><div class="stat-label">Payments checked</div><div class="stat-val" id="statChecked">0</div></div>
+          <div class="card ov-stat-card"><div class="stat-label">Fraud stopped</div><div class="stat-val" id="statStopped">0</div></div>
+          <div class="card ov-stat-card"><div class="stat-label">Account balance</div><div class="stat-val" id="statBalance"><span class="inr-sym">&#8377;</span>0</div></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px;font-weight:600;">Recent activity</h3>
+          ${ITEMS.slice(0, 6).map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openStory('${t.txn_id}')"><span><strong class="mono">${t.txn_id}</strong> &bull; ${t.sender_id} &rarr; ${t.receiver_id} (<span class="mono"><span class="inr-sym">&#8377;</span>${Number(t.amount).toLocaleString('en-IN')}</span>)</span><span class="badge ${t.decision}">${t.decision}</span></div>`).join('') || '<p style="color:var(--muted);margin:0;">No transactions yet.</p>'}
+        </div>`;
+      slotRoll(document.getElementById('statProtected'), protectedAmt, '₹', 0);
+      slotRoll(document.getElementById('statChecked'), ITEMS.length, '', 80);
+      slotRoll(document.getElementById('statStopped'), stopped.length, '', 160);
+      slotRoll(document.getElementById('statBalance'), Number(ME.balance), '₹', 240);
+    }
+
+    let FEED_Q = '';
+    function renderFeed(el) {
+      const base = TAB === 'review' ? ITEMS.filter(t => t.decision !== 'ALLOW') : ITEMS;
+      const q = FEED_Q.trim().toLowerCase();
+      const list = q ? base.filter(t => (t.txn_id + ' ' + t.sender_id + ' ' + t.receiver_id + ' ' + t.decision).toLowerCase().includes(q)) : base;
+      el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;"><h3 style="margin:0;">${TAB === 'review' ? 'Flagged & Held Review Queue' : (TAB === 'audit' ? 'Full Audit Trail (PINs Scrubbed)' : 'Payment Feed')}</h3><input id="feedSearch" placeholder="Search TXN, user, receiver, decision..." value="${FEED_Q}" oninput="FEED_Q=this.value;filterFeedRows();" style="min-width:250px;" /></div><table><thead><tr><th>TXN ID</th><th>Route</th><th>Amount</th><th>Decision</th><th>Risk</th><th>Report</th></tr></thead><tbody id="feedBody">${list.map(t => `<tr class="clickable" onclick="openStory('${t.txn_id}')"><td class="mono"><strong>${t.txn_id}</strong></td><td>${t.sender_id} &rarr; ${t.receiver_id}</td><td class="mono">INR ${Number(t.amount).toLocaleString()}</td><td><span class="badge ${t.decision}">${t.decision}</span></td><td class="mono">${Number(t.risk_score).toFixed(3)}</td><td>${t.user_report || '-'}</td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted);">No matching payments.</td></tr>'}</tbody></table></div>`;
+    }
+    function filterFeedRows() {
+      const base = TAB === 'review' ? ITEMS.filter(t => t.decision !== 'ALLOW') : ITEMS;
+      const q = FEED_Q.trim().toLowerCase();
+      const list = q ? base.filter(t => (t.txn_id + ' ' + t.sender_id + ' ' + t.receiver_id + ' ' + t.decision).toLowerCase().includes(q)) : base;
+      const tb = document.getElementById('feedBody');
+      if (tb) tb.innerHTML = list.map(t => `<tr class="clickable" onclick="openStory('${t.txn_id}')"><td class="mono"><strong>${t.txn_id}</strong></td><td>${t.sender_id} &rarr; ${t.receiver_id}</td><td class="mono">INR ${Number(t.amount).toLocaleString()}</td><td><span class="badge ${t.decision}">${t.decision}</span></td><td class="mono">${Number(t.risk_score).toFixed(3)}</td><td>${t.user_report || '-'}</td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted);">No matching payments.</td></tr>';
+    }
+
+    async function openStory(txnId) {
+      document.getElementById('appView').innerHTML = '<div class="card"><div class="skeleton" style="width:35%;height:24px;"></div><div class="skeleton" style="width:90%;"></div><div class="skeleton" style="width:65%;"></div></div>';
+      const res = await fetch(`/api/payments/${encodeURIComponent(txnId)}`);
+      if (!res.ok) return;
+      SELECTED_TXN = await res.json();
+      renderStory(SELECTED_TXN);
+    }
+
+    function renderStory(t) {
+      const el = document.getElementById('appView'); const riskPct = Math.round(Number(t.risk_score) * 100);
+      const barColor = riskPct >= 68 ? '#dc2626' : (riskPct >= 18 ? '#d97706' : '#059669');
+      const rules = (t.rule_triggers || []).length ? t.rule_triggers.map(r => `<span class="badge BLOCK" style="margin-right:6px;">${r}</span>`).join('') : '<span class="badge ALLOW">No hard rules triggered</span>';
+      const maxImp = Math.max(0.1, ...(t.reason_codes || []).map(r => Math.abs(r.impact)));
+      const reasons = (t.reason_codes || []).map(r => {
+        const w = Math.min(100, Math.round((Math.abs(r.impact) / maxImp) * 100));
+        const c = r.impact > 0 ? '#dc2626' : '#059669';
+        return `<tr><td>${r.label}<div class="risk-bar-wrap" style="height:5px;margin:4px 0 0;"><div class="risk-bar-fill" style="width:${w}%;background:${c};"></div></div></td><td class="mono">${r.value}</td><td class="mono" style="color:${c};">${r.impact>0?'+':''}${r.impact}</td></tr>`;
+      }).join('') || '<tr><td colspan="3">Normal pattern — no strong risk drivers.</td></tr>';
+      const layers = Object.entries(t.layer_scores || {}).map(([k,v]) => {
+        const pct = Math.min(100, Math.round(Number(v) * 100));
+        const lc = pct >= 68 ? '#dc2626' : (pct >= 25 ? '#d97706' : '#059669');
+        return `<tr><td>${k}</td><td style="width:45%;"><div class="risk-bar-wrap" style="height:6px;margin:0;"><div class="risk-bar-fill" style="width:${pct}%;background:${lc};"></div></div></td><td class="mono">${Number(v).toFixed(4)}</td></tr>`;
+      }).join('');
+      const f = t.features || {};
+      const signals = [
+        ['Balance Depletion', ((f.balance_depletion_ratio || (t.amount / Math.max(t.sender_balance, 1))) * 100).toFixed(1) + '%'],
+        ['New Payee', f.is_new_payee ? 'Yes' : 'No'],
+        ['Remote Access', f.remote_access_flag ? 'ACTIVE' : 'No'],
+        ['Structuring', f.is_structuring ? 'Flagged' : 'No'],
+        ['1h Velocity', (f.txn_count_1h ?? 0) + ' txns'],
+        ['Device/Session Risk', Number(f.device_session_risk ?? 0).toFixed(2)]
+      ].map(([k, v]) => `<div class="card" style="padding:12px;margin:0;"><div class="stat-label">${k}</div><div class="mono" style="font-weight:600;margin-top:2px;">${v}</div></div>`).join('');
+      const whyText = t.decision === 'ALLOW'
+        ? 'Approved because amount, payee history, and device/session signals matched your normal baseline.'
+        : `Flagged as ${t.decision} (risk ${Number(t.risk_score).toFixed(2)}) driven by ${(t.reason_codes?.[0]?.label || 'elevated multi-layer risk')}${t.rule_triggers?.length ? ' and rule triggers (' + t.rule_triggers.join(', ') + ')' : ''}.`;
+      el.innerHTML = `<button onclick="SELECTED_TXN=null;renderTab();" style="margin-bottom:14px;">&larr; Back</button><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h2 class="mono" style="margin:0;">${t.txn_id}</h2><span class="badge ${t.decision}">${t.decision}</span></div><p style="color:var(--muted);margin:8px 0;">${t.sender_id} &rarr; ${t.receiver_id} &bull; <span class="mono">INR ${Number(t.amount).toLocaleString()}</span> &bull; Risk: <strong class="mono">${Number(t.risk_score).toFixed(4)}</strong></p><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:${riskPct}%;background:${barColor};"></div></div><div style="background:var(--subtle);padding:12px 14px;border-radius:10px;margin:12px 0;font-size:13px;"><strong>Why this decision was taken:</strong> ${whyText}<br/><strong>What would make it safe:</strong> ${t.decision === 'ALLOW' ? 'Already safe.' : 'Send to a known payee, keep under INR 8,000 for new payees, and disable remote-access tools.'}</div><div style="margin:10px 0 14px;">${rules}</div><div class="grid-4" style="margin-bottom:14px;">${signals}</div><div><label style="font-size:12px;color:var(--muted);">How it was decided (Replay Scrubber 0ms &rarr; 18ms):</label><input type="range" min="0" max="100" step="0.5" value="100" style="width:100%;" oninput="updateReplay(this.value)" /><div id="replayLbl" class="mono" style="font-size:12px;color:var(--blue);margin-bottom:8px;">18.0ms &mdash; Final Decision: ${t.decision}</div><canvas id="replayChart" height="75"></canvas></div><div class="grid-2" style="margin-top:18px;"><div><h4>What Affected It (SHAP Factors)</h4><table><thead><tr><th>Factor</th><th>Value</th><th>Impact</th></tr></thead><tbody>${reasons}</tbody></table></div><div><h4>How Each Layer Scored</h4><table><thead><tr><th>Layer</th><th>Visual</th><th>Score</th></tr></thead><tbody>${layers}</tbody></table></div></div><div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);"><h4 style="margin:0 0 8px;">Report / Confirm</h4>${t.user_report ? `<p style="font-size:13px;">Current report: <strong>${t.user_report}</strong> (${t.report_note || 'No note'})</p>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="repNote" placeholder="Optional note..." style="flex:1;min-width:200px;" /><button class="primary" onclick="sendReport('${t.txn_id}','FALSE_POSITIVE')">This Was Me</button><button style="background:var(--block);color:#fff;border-color:var(--block);" onclick="sendReport('${t.txn_id}','FRAUD')">This Wasn't Me (Fraud)</button></div></div></div>`;
+      window._replaySteps = [
+        { label: 'Rules (2ms)', val: Number(t.layer_scores?.rules ?? 0) },
+        { label: 'User DNA (5ms)', val: Number(t.layer_scores?.layer_a_user_dna ?? t.layer_scores?.rules ?? 0) },
+        { label: 'Graph/AML (9ms)', val: Number(t.layer_scores?.graph_aml ?? t.layer_scores?.layer_b_receiver_graph ?? 0) },
+        { label: 'Aegis-3 ML (14ms)', val: Number(t.ml_probability ?? 0) },
+        { label: 'Final (18ms)', val: Number(t.risk_score ?? 0) }
+      ];
+      updateReplay(100);
+    }
+
+    let REPLAY_CHART = null;
+    function updateReplay(pct) {
+      pct = Math.max(0, Math.min(100, Number(pct)));
+      const t = SELECTED_TXN, steps = window._replaySteps || [];
+      const pos = (pct / 100) * (steps.length - 1), idx = Math.floor(pos), frac = pos - idx;
+      const ms = ((pct / 100) * 18).toFixed(1);
+      const stageNames = ['Rules', 'User DNA', 'Graph & AML', 'Aegis-3 ML', `Final Decision — ${t.decision}`];
+      document.getElementById('replayLbl').textContent = `${ms}ms — ${stageNames[Math.min(4, Math.round(pos))]}`;
+      const canvas = document.getElementById('replayChart'); if (!canvas) return;
+      const data = steps.map((st, i) => i <= idx ? st.val : (i === idx + 1 && frac > 0 ? Number((steps[idx].val + (st.val - steps[idx].val) * frac).toFixed(4)) : null));
+      const curVal = data.filter(v => v !== null).pop() ?? 0;
+      const col = curVal >= 0.68 ? '#dc2626' : (curVal >= 0.18 ? '#d97706' : '#059669');
+      if (REPLAY_CHART && REPLAY_CHART.canvas === canvas) {
+        REPLAY_CHART.data.datasets[0].data = data; REPLAY_CHART.data.datasets[0].borderColor = col; REPLAY_CHART.data.datasets[0].backgroundColor = col + '22'; REPLAY_CHART.update('none');
+      } else {
+        if (REPLAY_CHART) REPLAY_CHART.destroy();
+        REPLAY_CHART = new Chart(canvas.getContext('2d'), { type: 'line', data: { labels: steps.map(st => st.label), datasets: [{ label: 'Risk Score', data, borderColor: col, backgroundColor: col + '22', fill: true, tension: 0.38, pointRadius: 4, pointHoverRadius: 6, spanGaps: false }] }, options: { animation: false, scales: { y: { min: 0, max: 1 } }, plugins: { legend: { display: false } } } });
+      }
+    }
+
+    async function sendReport(txnId, reportType) {
+      const note = document.getElementById('repNote').value;
+      const res = await fetch(`/api/payments/${encodeURIComponent(txnId)}/report`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({report_type: reportType, note}) });
+      if (res.ok) { await refreshData(); await openStory(txnId); }
+    }
+
+    let DNA_CFG = { type: 'line', filter: 'ALL', limit: 15, scale: 'logarithmic' };
+    function renderDNA(el) {
+      el.innerHTML = `
+        <div style="padding:12px 16px 28px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0 0 4px;font-weight:500;">My Spending DNA</h2>
+              <p style="color:var(--muted);font-size:13px;margin:0;">Trading-style live view of your payment amounts, risk decisions, and personalized safety guidance.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select onchange="DNA_CFG.type=this.value;drawDNA();" aria-label="Chart Type">
+                <option value="line" ${DNA_CFG.type==='line'?'selected':''}>Trading Line</option>
+                <option value="bar" ${DNA_CFG.type==='bar'?'selected':''}>Bar Chart</option>
+              </select>
+              <select onchange="DNA_CFG.filter=this.value;drawDNA();" aria-label="Filter Decisions">
+                <option value="ALL" ${DNA_CFG.filter==='ALL'?'selected':''}>All Payments</option>
+                <option value="ALLOW" ${DNA_CFG.filter==='ALLOW'?'selected':''}>Approved Only</option>
+                <option value="FLAGGED" ${DNA_CFG.filter==='FLAGGED'?'selected':''}>Flagged / Blocked</option>
+              </select>
+              <select onchange="DNA_CFG.limit=Number(this.value);drawDNA();" aria-label="Count">
+                <option value="15" ${DNA_CFG.limit===15?'selected':''}>Last 15</option>
+                <option value="30" ${DNA_CFG.limit===30?'selected':''}>Last 30</option>
+                <option value="200" ${DNA_CFG.limit===200?'selected':''}>All</option>
+              </select>
+              <select onchange="DNA_CFG.scale=this.value;drawDNA();" aria-label="Scale">
+                <option value="logarithmic" ${DNA_CFG.scale==='logarithmic'?'selected':''}>Log Scale</option>
+                <option value="linear" ${DNA_CFG.scale==='linear'?'selected':''}>Linear Scale</option>
+              </select>
+            </div>
+          </div>
+          <div style="height:400px;position:relative;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);">
+            <canvas id="dnaChart"></canvas>
+          </div>
+          <div id="dnaExplain" style="margin-top:18px;padding:20px 24px;border-left:3px solid var(--accent);background:var(--subtle);border-radius:0 12px 12px 0;font-size:14px;line-height:1.65;"></div>
+        </div>`;
+      drawDNA();
+    }
+
+    function drawDNA() {
+      const filtered = ITEMS.filter(t => {
+        if (DNA_CFG.filter === 'ALLOW') return t.decision === 'ALLOW';
+        if (DNA_CFG.filter === 'FLAGGED') return t.decision !== 'ALLOW';
+        return true;
+      });
+      const slice = filtered.slice(0, DNA_CFG.limit).reverse();
+      const canvas = document.getElementById('dnaChart');
+      const ctx = canvas?.getContext('2d');
+      if (!ctx) return;
+      if (CHART_INST) CHART_INST.destroy();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 360);
+      grad.addColorStop(0, 'rgba(83, 58, 253, 0.28)');
+      grad.addColorStop(1, 'rgba(83, 58, 253, 0.0)');
+
+      const colors = slice.map(t => (t.decision === 'BLOCK' || t.decision === 'HOLD_REVIEW') ? '#dc2626' : (t.decision === 'ALLOW' ? '#059669' : '#d97706'));
+      const tickCol = document.body.classList.contains('dark') ? '#a1a1aa' : '#64748b';
+      const gridCol = document.body.classList.contains('dark') ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+
+      CHART_INST = new Chart(ctx, {
+        type: DNA_CFG.type,
+        data: {
+          labels: slice.map((t, i) => `#${i + 1} ${t.receiver_id}`),
+          datasets: [{
+            label: 'Amount (INR)',
+            data: slice.map(t => DNA_CFG.scale === 'logarithmic' ? Math.max(1, t.amount) : t.amount),
+            backgroundColor: DNA_CFG.type === 'line' ? grad : colors,
+            borderColor: DNA_CFG.type === 'line' ? '#533afd' : colors,
+            borderWidth: DNA_CFG.type === 'line' ? 2.5 : 0,
+            pointBackgroundColor: colors,
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1.5,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            fill: DNA_CFG.type === 'line',
+            tension: 0.35,
+            borderRadius: 8,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          animation: { duration: 650, easing: 'easeOutQuart' },
+          layout: { padding: { top: 18, right: 20, bottom: 12, left: 12 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (c) => `INR ${Number(slice[c.dataIndex].amount).toLocaleString()} (${slice[c.dataIndex].decision})` } }
+          },
+          scales: {
+            x: { ticks: { color: tickCol, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }, grid: { display: false } },
+            y: {
+              type: DNA_CFG.scale,
+              beginAtZero: DNA_CFG.scale === 'linear',
+              ticks: { color: tickCol, maxTicksLimit: 6, callback: v => 'INR ' + Number(v).toLocaleString() },
+              grid: { color: gridCol }
+            }
+          }
+        }
+      });
+
+      const exp = document.getElementById('dnaExplain');
+      if (!exp) return;
+      if (!slice.length) {
+        exp.innerHTML = '<strong>No matching payments:</strong> Switch the filter above to <em>All Payments</em> or simulate a new payment in <code>simulator_ui.py</code>.';
+        return;
+      }
+      const total = slice.reduce((s, t) => s + Number(t.amount), 0);
+      const avg = Math.round(total / slice.length);
+      const maxTxn = slice.reduce((a, b) => Number(b.amount) > Number(a.amount) ? b : a, slice[0]);
+      const blocked = slice.filter(t => t.decision === 'BLOCK' || t.decision === 'HOLD_REVIEW');
+      const allow = slice.filter(t => t.decision === 'ALLOW');
+      const stepUp = slice.length - blocked.length - allow.length;
+      const counts = {};
+      slice.forEach(t => { counts[t.receiver_id] = (counts[t.receiver_id] || 0) + 1; });
+      const topPayee = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+
+      const hasRemote = slice.some(t => t.features?.remote_access_flag);
+      const hasStruct = slice.some(t => t.features?.is_structuring);
+      const doList = [
+        'Keep single transfers to new payees under INR 50,000 (or INR 8,000 for first-time tests).',
+        allow.length >= blocked.length ? 'Continue using recognized devices and trusted payees.' : 'Use your primary recognized device and confirm legitimate flagged payments with "This Was Me".'
+      ];
+      const dontList = [
+        hasRemote ? 'Do NOT keep remote-access or screen-sharing apps open while paying (triggered BLOCK).' : 'Do NOT share your 4-digit PIN or approve payments while coached on a call.',
+        hasStruct ? 'Do NOT split one large payment into repeated sub-50k transfers (triggers structuring).' : 'Do NOT rush multiple high-value transfers within a 1-hour window.'
+      ];
+
+      exp.innerHTML = `
+        <div style="font-weight:700;margin-bottom:6px;">Detailed Analysis for ${ME?.name || ME?.username || 'Your Account'}</div>
+        <p style="margin:0 0 10px;">Showing <strong>${slice.length}</strong> chronological payments: <strong>${allow.length}</strong> approved (<span style="color:var(--allow);">green</span>), <strong>${stepUp}</strong> step-up/warned (<span style="color:var(--warn);">amber</span>), and <strong>${blocked.length}</strong> held or blocked (<span style="color:var(--block);">red</span>). Your average payment is <strong class="mono">INR ${avg.toLocaleString()}</strong>, peak was <strong class="mono">INR ${Number(maxTxn.amount).toLocaleString()}</strong> to <strong>${maxTxn.receiver_id}</strong> (${maxTxn.decision}), and most frequent recipient is <strong>${topPayee[0]}</strong> (${topPayee[1]}x).</p>
+        <div class="grid-2" style="gap:12px;margin-top:8px;">
+          <div><strong style="color:var(--allow);">What to Do:</strong><ul style="margin:4px 0 0 18px;padding:0;"><li>${doList[0]}</li><li>${doList[1]}</li></ul></div>
+          <div><strong style="color:var(--block);">What Not to Do:</strong><ul style="margin:4px 0 0 18px;padding:0;"><li>${dontList[0]}</li><li>${dontList[1]}</li></ul></div>
+        </div>`;
+    }
+
+    let PAYEE_Q = '';
+    function renderPayees(el) {
+      const map = {}; ITEMS.forEach(t => { map[t.receiver_id] = (map[t.receiver_id] || 0) + 1; });
+      const q = PAYEE_Q.trim().toLowerCase();
+      const rows = Object.entries(map).filter(([k]) => !q || k.toLowerCase().includes(q));
+      el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;"><h3 style="margin:0;">Payee Trust</h3><input placeholder="Search payee..." value="${PAYEE_Q}" oninput="PAYEE_Q=this.value;filterPayeeRows();" style="min-width:220px;" /></div><table><thead><tr><th>Payee</th><th>Payments</th></tr></thead><tbody id="payeeBody">${rows.map(([k,v])=>`<tr><td>${k}</td><td class="mono">${v}</td></tr>`).join('') || '<tr><td colspan="2" style="color:var(--muted);">No matching payees.</td></tr>'}</tbody></table></div>`;
+    }
+    function filterPayeeRows() {
+      const map = {}; ITEMS.forEach(t => { map[t.receiver_id] = (map[t.receiver_id] || 0) + 1; });
+      const q = PAYEE_Q.trim().toLowerCase();
+      const rows = Object.entries(map).filter(([k]) => !q || k.toLowerCase().includes(q));
+      const tb = document.getElementById('payeeBody');
+      if (tb) tb.innerHTML = rows.map(([k,v])=>`<tr><td>${k}</td><td class="mono">${v}</td></tr>`).join('') || '<tr><td colspan="2" style="color:var(--muted);">No matching payees.</td></tr>';
+    }
+
+    async function renderModel(el) {
+      const m = await (await fetch('/api/admin/model')).json();
+      el.innerHTML = `<div class="card"><h3 style="margin-top:0;">Meet ${m.active_model || 'Aegis-3'} (v${m.version || '3.0.0'})</h3><p class="mono">PR-AUC: ${m.metrics?.pr_auc ?? '1.0'} &bull; ROC-AUC: ${m.metrics?.roc_auc ?? '1.0'}</p><p style="color:var(--muted);">Includes Conformal Prediction, Neural Autoencoder + IsolationForest, AML Cycle/Layering Graph, Mixture of Specialists, and Online Learning.</p></div>`;
+    }
+
+    function renderAttackLab(el) {
+      el.innerHTML = `<div class="card"><h3 style="margin-top:0;">Attack Lab (Live Aegis-3 Demo)</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="primary" onclick="runAttack('ato')">ATO</button><button class="primary" onclick="runAttack('coerced_scam')">Coerced Scam</button><button class="primary" onclick="runAttack('structuring')">Structuring</button><button class="primary" onclick="runAttack('mule_ring')">Mule Ring</button></div><pre id="attackOut" class="mono" style="margin-top:14px;background:var(--subtle);padding:12px;border-radius:10px;overflow:auto;font-size:12px;"></pre></div>`;
+    }
+
+    async function runAttack(scenario) {
+      const res = await fetch('/api/admin/attack', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({scenario}) });
+      const data = await res.json();
+      document.getElementById('attackOut').textContent = JSON.stringify({ txn_id: data.txn_id, decision: data.decision, risk_score: data.risk_score, rule_triggers: data.rule_triggers }, null, 2);
+      await refreshData();
+    }
+
+        // Interactive Particle Cursor Effect
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('particleCanvas'), ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+      const mouse = { x: -9999, y: -9999, radius: 130 };
+      function resize() {
+        w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; particles = [];
+        for (let y = 18; y < h; y += 36) for (let x = 18; x < w; x += 36) particles.push({ x, y, ox: x, oy: y, vx: 0, vy: 0, r: 2.0 });
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+      resize();
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = document.body.classList.contains('dark') ? 'rgba(99, 102, 241, 0.35)' : 'rgba(79, 70, 229, 0.25)';
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i], dx = p.x - mouse.x, dy = p.y - mouse.y, dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius && dist > 0) { const f = (mouse.radius - dist) / mouse.radius; p.vx += (dx / dist) * f * 3.5; p.vy += (dy / dist) * f * 3.5; }
+          p.vx += (p.ox - p.x) * 0.06; p.vy += (p.oy - p.y) * 0.06; p.vx *= 0.84; p.vy *= 0.84; p.x += p.vx; p.y += p.vy;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // Animated Flowing-Lines Hero Background (Canvas + Smooth Multi-Wave Noise)
+    (() => {
+      const CFG = { desktopLines: 40, mobileLines: 20, speed: 0.0018, lightOpacity: 0.30, darkOpacity: 0.32 };
+      const canvas = document.getElementById('heroLinesCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, t = 0, lastTs = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', () => { resize(); if (reduced) drawFrame(0); });
+      resize();
+
+      function wave(u, idx, phase) {
+        return Math.sin(u * 3.1 + idx * 0.24 + phase) * 26
+             + Math.cos(u * 5.3 - idx * 0.15 + phase * 0.7) * 14
+             + Math.sin(u * 1.7 + phase * 0.45) * 18;
+      }
+
+      function drawFrame(phase) {
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.body.classList.contains('dark');
+        const count = window.innerWidth < 768 ? CFG.mobileLines : CFG.desktopLines;
+        const inDash = !document.getElementById('appView')?.classList.contains('hidden');
+        const mult = inDash ? 0.45 : 1.0;
+        ctx.strokeStyle = isDark ? `rgba(255,255,255,${CFG.darkOpacity * mult})` : `rgba(83,58,253,${CFG.lightOpacity * mult})`;
+        const span = w + h * 0.85;
+        const step = span / count;
+
+        for (let i = -2; i <= count + 2; i++) {
+          const baseOffset = i * step - h * 0.25;
+          const nextW = wave(0.5, i + 1, phase);
+          const curW = wave(0.5, i, phase);
+          const spread = Math.abs(nextW - curW);
+          ctx.lineWidth = Math.min(2.0, 0.85 + spread * 0.035);
+
+          ctx.beginPath();
+          const segs = 28;
+          for (let sIdx = 0; sIdx <= segs; sIdx++) {
+            const u = sIdx / segs;
+            const x = u * (w + 160) - 80;
+            const diagY = h - u * h * 0.72 + (baseOffset - w * 0.45) * 0.55;
+            const y = diagY + wave(u, i, phase);
+            if (sIdx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = ts - lastTs;
+        lastTs = ts;
+        if (!document.hidden) {
+          t += dt * (reduced ? CFG.speed * 0.35 : CFG.speed);
+          drawFrame(t);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+
+    // Landing Hero Isometric Anatomy Data-Flow Animation
+    (() => {
+      const segs = [
+        { id: 'str-12', rev: false, obj: 1, color: '#533afd', stage: '1/5 Payment Sim', text: 'Submitting TXN (₹18,500) + PIN', badge: 'PAYLOAD' },
+        { id: 'str-23', rev: false, obj: 2, color: '#533afd', stage: '2/5 Login & PIN', text: 'PBKDF2 auth & 4-digit PIN verified', badge: 'AUTH OK' },
+        { id: 'str-34', rev: false, obj: 3, color: '#ea2261', stage: '3/5 Aegis-3 -> DB', text: 'Querying 200-txn NetworkX graph', badge: 'GRAPH REQ' },
+        { id: 'str-34', rev: true,  obj: 4, color: '#ea2261', stage: '4/5 DB & Graph', text: '2-hop mule & DNA baseline loaded', badge: 'CONTEXT' },
+        { id: 'str-35', rev: false, obj: 5, color: '#22c55e', stage: '5/5 Decision Gate', text: 'Layers A-E scored + SHAP ready', badge: '18ms ALLOW' }
+      ];
+      const halo = document.getElementById('heroPktHalo');
+      const core = document.getElementById('heroPktCore');
+      const stageEl = document.getElementById('heroFlowStage');
+      const leds = ['heroLedA', 'heroLedB', 'heroLedC', 'heroLedD', 'heroLedE'].map(id => document.getElementById(id));
+      if (!halo || !core) return;
+
+      function setReadout(s) {
+        if (stageEl) { stageEl.textContent = s.stage; stageEl.style.color = s.color; }
+      }
+      const nodes = [1, 2, 3, 4, 5].map(n => document.getElementById('iso-obj-' + n));
+      nodes.forEach((n, idx) => {
+        if (!n) return;
+        n.addEventListener('click', () => setReadout(segs[idx]));
+      });
+
+      let start = 0;
+      const segMs = 1350;
+      function frame(ts) {
+        if (!start) start = ts;
+        const lv = document.getElementById('landingView');
+        if (!document.hidden && lv && !lv.classList.contains('hidden')) {
+          const total = segMs * segs.length;
+          const elapsed = (ts - start) % total;
+          const idx = Math.floor(elapsed / segMs);
+          const t = (elapsed % segMs) / segMs;
+          const s = segs[idx];
+          const path = document.getElementById(s.id);
+          if (path && path.getTotalLength) {
+            const len = path.getTotalLength();
+            const d = s.rev ? len * (1 - t) : len * t;
+            const pt = path.getPointAtLength(d);
+            halo.setAttribute('cx', pt.x.toFixed(1));
+            halo.setAttribute('cy', pt.y.toFixed(1));
+            halo.setAttribute('fill', s.color);
+            core.setAttribute('cx', pt.x.toFixed(1));
+            core.setAttribute('cy', pt.y.toFixed(1));
+            core.setAttribute('fill', s.color);
+          }
+          nodes.forEach((n, i) => n && n.classList.toggle('active', i + 1 === s.obj));
+          leds.forEach((led, i) => {
+            if (!led) return;
+            const lit = (idx === 2 || idx === 3) ? (i <= Math.floor(t * 5)) : (idx === 4);
+            led.setAttribute('fill', lit ? '#38bdf8' : '#475569');
+          });
+          if (stageEl && stageEl.textContent !== s.stage) setReadout(s);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
