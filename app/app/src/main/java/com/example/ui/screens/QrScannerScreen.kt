@@ -482,7 +482,7 @@ fun QrScannerScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Point camera at any UPI / Nexus Pay QR",
+                            text = "Point camera at any UPI / Aegis QR",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 color = GPayPrimaryText

@@ -32,7 +32,7 @@ def get_git_commit_hash() -> str:
 
 def run_phase_2(data_path: str = "data/simulated_user_history.csv", reports_dir: str = "reports"):
     print("=" * 70)
-    print("[NEXUS PAY] PHASE 2: USER BEHAVIOR & VELOCITY MODEL TRAINING")
+    print("[Aegis] PHASE 2: USER BEHAVIOR & VELOCITY MODEL TRAINING")
     print("=" * 70)
 
     os.makedirs(reports_dir, exist_ok=True)

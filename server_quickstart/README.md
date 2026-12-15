@@ -1,6 +1,6 @@
 # 🚀 Ready-to-Run Standalone Fraud Detection Server & Account CLI
 
-This directory provides a **100% clean, ready-made standalone server** and **CLI account manager** for anyone who wants to host the NEXUS Fraud Detection framework on their own computer, local network, or cloud instance.
+This directory provides a **100% clean, ready-made standalone server** and **CLI account manager** for anyone who wants to host the AEGIS Fraud Detection framework on their own computer, local network, or cloud instance.
 
 - **Zero Credentials / Empty Fresh State**: Contains no hardcoded user accounts, personal passwords, or private database files.
 - **Model-Powered**: Connects directly to the pre-trained predictive AI model in `src/models/fraud_model.pkl`.
@@ -153,7 +153,7 @@ curl -X POST http://127.0.0.1:8000/api/payment/process \
 ---
 
 ## 📱 4. Connect with the Android App
-If you are running the **Aegis Risk Engine** Android application on an Android emulator or physical device on the same local network:
+If you are running the **Aegis** Android application on an Android emulator or physical device on the same local network:
 1. Open the Android App.
 2. Open Settings (tap the gear / profile icon).
 3. Set Server URL to:

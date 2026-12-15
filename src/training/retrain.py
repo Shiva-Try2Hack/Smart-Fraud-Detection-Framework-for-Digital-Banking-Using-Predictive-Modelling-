@@ -1,7 +1,7 @@
 """
 src/training/retrain.py
 
-NEXUS Pay Retraining Pipeline:
+Aegis Retraining Pipeline:
 1. Loads the base training dataset (e.g. data/simulated_user_history.csv).
 2. Queries newly confirmed analyst labels from SQLite transaction_history (was_confirmed_fraud IS NOT NULL).
 3. Respects label delay by filtering labels confirmed up to point-in-time cutoffs.
@@ -60,7 +60,7 @@ def run_retraining(
     min_labels_required: int = 0
 ) -> Dict[str, Any]:
     print("=" * 70)
-    print(f"[NEXUS PAY] RETRAINING PIPELINE: CANDIDATE VERSION {new_version}")
+    print(f"[Aegis] RETRAINING PIPELINE: CANDIDATE VERSION {new_version}")
     print("=" * 70)
 
     if not os.path.exists(base_dataset_path):

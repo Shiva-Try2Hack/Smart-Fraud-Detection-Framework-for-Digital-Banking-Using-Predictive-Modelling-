@@ -1,4 +1,4 @@
-"""Aegis Risk Engine — Desktop Payment Simulator UI (Tkinter + Aegis-1)."""
+"""Aegis — Desktop Payment Simulator UI (Tkinter + Aegis-1)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from simulator import PRESETS, simulate_payment
 class SimulatorApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("Aegis Risk Engine — Payment Simulator (Aegis-2)")
+        self.title("Aegis — Payment Simulator (Aegis-2)")
         self.geometry("760x620")
         self.resizable(False, False)
 
@@ -172,7 +172,7 @@ class SimulatorApp(tk.Tk):
         ]
         for r in rec["reason_codes"]:
             lines.append(f"  - {r['label']} (value={r['value']}, impact={r['impact']:+.4f})")
-        lines.append("\nSaved to nexus_final.db — refresh http://127.0.0.1:8080 to view & report.")
+        lines.append("\nSaved to aegis_final.db — refresh http://127.0.0.1:8080 to view & report.")
         self.output.insert("1.0", "\n".join(lines))
 
 

@@ -894,7 +894,7 @@ private fun PaymentResultReceiptView(
             OutlinedButton(
                 onClick = {
                     val shareText = buildString {
-                        appendLine("NEXUS PAY Transaction Receipt")
+                        appendLine("Aegis Transaction Receipt")
                         appendLine("Status: ${status.apiValue}")
                         appendLine("Amount: ${PaymentValidators.formatInr(tx?.amount ?: paidAmount)}")
                         appendLine("To: ${draft.recipientName} (${draft.recipientUpi})")
@@ -906,7 +906,7 @@ private fun PaymentResultReceiptView(
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, shareText)
                     }
-                    context.startActivity(Intent.createChooser(intent, "Share NEXUS PAY Receipt"))
+                    context.startActivity(Intent.createChooser(intent, "Share Aegis Receipt"))
                 },
                 shape = RoundedCornerShape(50),
                 modifier = Modifier

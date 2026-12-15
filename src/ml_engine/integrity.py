@@ -1,5 +1,5 @@
 """
-Cryptographic integrity checker for serialized ML models in NEXUS Pay.
+Cryptographic integrity checker for serialized ML models in Aegis.
 Guarantees models loaded via joblib match expected SHA-256 digests.
 """
 import os

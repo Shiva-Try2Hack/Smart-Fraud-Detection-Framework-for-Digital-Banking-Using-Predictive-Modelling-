@@ -135,13 +135,13 @@ fun AuthScreen(
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Authentic NEXUS PAY Header Emblem
+                // Authentic Aegis Header Emblem
                 GooglePayLogoHeader(logoSize = 38.dp)
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = if (isRegisterMode) "Create your NEXUS PAY account" else "Sign in to NEXUS PAY",
+                    text = if (isRegisterMode) "Create your Aegis account" else "Sign in to Aegis",
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = GPayPrimaryText
@@ -318,7 +318,7 @@ fun AuthScreen(
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
-                            label = { Text("Email or NEXUS Account") },
+                            label = { Text("Email or AEGIS Account") },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.MailOutline,
@@ -445,7 +445,7 @@ fun AuthScreen(
                                 )
                             } else {
                                 Text(
-                                    text = if (isRegisterMode) "Register & Link Bank Account" else "Continue to NEXUS PAY",
+                                    text = if (isRegisterMode) "Register & Link Bank Account" else "Continue to Aegis",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.SemiBold,
                                         color = GPayWhite
@@ -464,7 +464,7 @@ fun AuthScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = if (isRegisterMode) "Already have a bank account?" else "New to NEXUS PAY Bank?",
+                        text = if (isRegisterMode) "Already have a bank account?" else "New to Aegis Bank?",
                         style = MaterialTheme.typography.bodyMedium.copy(color = GPaySecondaryText)
                     )
                     TextButton(

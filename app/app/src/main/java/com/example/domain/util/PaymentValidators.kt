@@ -75,7 +75,7 @@ object PaymentValidators {
 
     /**
      * Parses NPCI UPI QR strings (`upi://pay?pa=...&pn=...&am=...&tn=...`)
-     * as well as Nexus Pay JSON or direct UPI handles (`name@okbank`).
+     * as well as Aegis JSON or direct UPI handles (`name@okbank`).
      */
     fun parseUpiQrString(rawInput: String): ParsedUpiPayload? {
         val trimmed = rawInput.trim()

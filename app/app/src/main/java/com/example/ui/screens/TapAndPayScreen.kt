@@ -583,9 +583,9 @@ fun TapAndPayScreen(
                     onClick = {
                         val receiver = UserAccount(
                             id = "pos_terminal@okbank",
-                            fullName = "NEXUS POS Terminal #8821",
-                            email = "terminal@nexuspay.com",
-                            upiId = "nexus_pos_terminal@okaxis",
+                            fullName = "AEGIS POS Terminal #8821",
+                            email = "terminal@aegispay.com",
+                            upiId = "aegis_pos_terminal@okaxis",
                             balance = 0.0,
                             virtualCard = null
                         )
@@ -710,13 +710,13 @@ private fun VirtualCardFrontFace(card: VirtualCard) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.nexus_pay_logo_white),
-                        contentDescription = "Nexus Pay",
+                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.aegis_pay_logo_white),
+                        contentDescription = "Aegis",
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "NEXUS PAY",
+                        text = "Aegis",
                         style = MaterialTheme.typography.titleMedium.copy(
                             color = Color.White,
                             fontWeight = FontWeight.ExtraBold,
@@ -950,7 +950,7 @@ private fun VirtualCardBackFace(card: VirtualCard) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "NEXUS PAY HCE Contactless Token • NPCI Certified",
+                text = "Aegis HCE Contactless Token • NPCI Certified",
                 style = MaterialTheme.typography.labelSmall.copy(
                     color = Color.White.copy(alpha = 0.72f),
                     fontSize = 10.sp

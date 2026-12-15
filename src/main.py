@@ -18,8 +18,8 @@ from src.db.database import (
 )
 
 app = FastAPI(
-    title="Aegis Risk Engine — Fraud Detection & Surveillance Server API",
-    description="Aegis Risk Engine Backend Scoring Engine & Digital Banking Surveillance API",
+    title="Aegis — Fraud Detection & Surveillance Server API",
+    description="Aegis Backend Scoring Engine & Digital Banking Surveillance API",
     version="2.3.0"
 )
 
@@ -62,7 +62,7 @@ class PaymentResponse(BaseModel):
 @app.get("/")
 def health_check():
     return {
-        "service": "Nexus Pay FDS Server API",
+        "service": "Aegis FDS Server API",
         "status": "online",
         "version": "2.4.0"
     }
@@ -265,7 +265,7 @@ def admin_review_ui():
     <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Aegis Risk Engine - Fraud Review Queue</title>
+        <title>Aegis - Fraud Review Queue</title>
         <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
             h1 { color: #38bdf8; font-size: 24px; margin-bottom: 8px; }
@@ -280,7 +280,7 @@ def admin_review_ui():
         </style>
     </head>
     <body>
-        <h1>🛡️ Aegis Risk Engine Fraud Analyst Review Queue</h1>
+        <h1>🛡️ Aegis Fraud Analyst Review Queue</h1>
         <p>Real-time queue of transactions requiring compliance review & ground-truth inspection.</p>
         <div id="queue-container">Loading transactions...</div>
         <script>

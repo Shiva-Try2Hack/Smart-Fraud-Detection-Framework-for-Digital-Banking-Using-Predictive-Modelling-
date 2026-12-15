@@ -1,5 +1,5 @@
 """
-Graph-Based Mule Detection Engine for NEXUS Pay.
+Graph-Based Mule Detection Engine for Aegis.
 
 Constructs and updates a directed transaction graph of account interactions
 from transaction_history over the last N days (default 30 days) using networkx.

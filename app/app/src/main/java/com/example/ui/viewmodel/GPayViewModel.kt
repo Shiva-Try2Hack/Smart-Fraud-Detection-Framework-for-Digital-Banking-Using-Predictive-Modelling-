@@ -55,7 +55,7 @@ data class GPayUiState(
     val serverUrl: String = GPayRepository.DEFAULT_SERVER_URL,
     val serverState: ServerConnectionState = ServerConnectionState.CHECKING,
     val serverStatusDetail: String = "Checking connection...",
-    val serverServiceInfo: String = "Nexus Pay FDS Server API",
+    val serverServiceInfo: String = "Aegis FDS Server API",
     val isPingingDialog: Boolean = false,
     val isLoading: Boolean = false,
     val authError: String? = null,
@@ -299,7 +299,7 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
             result.fold(
                 onSuccess = { session ->
                     armNfcHceIfCardExists(session.user)
-                    com.example.service.NexusPaymentSyncService.start(
+                    com.example.service.AegisPaymentSyncService.start(
                         context = getApplication<Application>(),
                         upiId = session.user.upiId,
                         currentBalance = session.user.balance
@@ -349,7 +349,7 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
             result.fold(
                 onSuccess = { session ->
                     armNfcHceIfCardExists(session.user)
-                    com.example.service.NexusPaymentSyncService.start(
+                    com.example.service.AegisPaymentSyncService.start(
                         context = getApplication<Application>(),
                         upiId = session.user.upiId,
                         currentBalance = session.user.balance
@@ -388,13 +388,13 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
             val powerManager = app.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
             val wakeLock = powerManager?.newWakeLock(
                 android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                "NexusPay:ForegroundPaymentAlert"
+                "AegisPay:ForegroundPaymentAlert"
             )
             wakeLock?.acquire(3000)
         } catch (_: Exception) {}
 
         val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "nexus_gpay_payment_channel"
+        val channelId = "aegis_gpay_payment_channel"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -424,9 +424,9 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
 
         val formatted = "₹${String.format("%.2f", amountDiff)}"
         val builder = NotificationCompat.Builder(app, channelId)
-            .setSmallIcon(com.example.R.drawable.ic_nexus_pay_notification)
+            .setSmallIcon(com.example.R.drawable.ic_aegis_pay_notification)
             .setContentTitle("Money Received: $formatted")
-            .setContentText("Received from $senderDisplayName via NEXUS PAY")
+            .setContentText("Received from $senderDisplayName via Aegis")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -464,7 +464,7 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
                         val senderName = recentTx?.let { rx ->
                             liveAccounts.firstOrNull { it.upiId.equals(rx.senderId, ignoreCase = true) }?.fullName
                                 ?: rx.senderId
-                        } ?: "NEXUS PAY User"
+                        } ?: "Aegis User"
                         dispatchPaymentNotification(diff, senderName)
                     }
                     lastObservedBalance = syncedUser.balance
@@ -821,7 +821,7 @@ class GPayViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signOut() {
         viewModelScope.launch {
-            com.example.service.NexusPaymentSyncService.stop(getApplication<Application>())
+            com.example.service.AegisPaymentSyncService.stop(getApplication<Application>())
             repository.clearSession()
             _uiState.update {
                 it.copy(

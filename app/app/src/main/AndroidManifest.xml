@@ -58,7 +58,7 @@
         </activity>
 
         <service
-            android:name=".service.NexusPaymentSyncService"
+            android:name=".service.AegisPaymentSyncService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

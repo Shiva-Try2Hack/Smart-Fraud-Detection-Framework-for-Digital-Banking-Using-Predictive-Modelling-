@@ -22,7 +22,7 @@ import com.example.domain.model.ServerConnectionState
 import com.example.ui.theme.*
 
 @Composable
-fun NexusSettingsDialog(
+fun AegisSettingsDialog(
     isDarkMode: Boolean,
     onToggleDarkMode: (Boolean) -> Unit,
     serverUrl: String,

@@ -1,5 +1,5 @@
 """
-Population Stability Index (PSI) & Distribution Drift Monitoring for NEXUS Pay:
+Population Stability Index (PSI) & Distribution Drift Monitoring for Aegis:
 - Computes PSI for continuous and categorical features.
 - Computes PSI for the model risk score distribution.
 - Tracks feature-level distribution drift between baseline (training) and target (serving/recent window).

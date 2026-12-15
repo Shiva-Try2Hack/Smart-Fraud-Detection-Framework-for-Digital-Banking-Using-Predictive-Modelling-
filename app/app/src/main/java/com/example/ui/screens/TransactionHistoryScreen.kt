@@ -568,7 +568,7 @@ private fun TransactionReceiptDetailSheet(
         Button(
             onClick = {
                 val receiptText = buildString {
-                    appendLine("NEXUS PAY Official Receipt")
+                    appendLine("Aegis Official Receipt")
                     appendLine("----------------------------")
                     appendLine("Transaction ID: ${tx.id}")
                     appendLine("UTR Reference: ${tx.utrNumber}")
@@ -611,7 +611,7 @@ private fun TransactionReceiptDetailSheet(
                     reportSubmitted = true
                     android.widget.Toast.makeText(
                         context,
-                        "Transaction reported to NEXUS Fraud Prevention. Under review.",
+                        "Transaction reported to AEGIS Fraud Prevention. Under review.",
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 },

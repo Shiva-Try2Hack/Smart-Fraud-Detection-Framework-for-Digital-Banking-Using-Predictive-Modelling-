@@ -141,7 +141,7 @@ def verify_pin(raw_pin: str, stored_pin: str) -> bool:
     return raw_str == stored_str
 
 def create_account(username: str, full_name: str, upi_id: str, pin: str, balance: float = 10000.0, is_evil: int = 0, email: Optional[str] = None) -> bool:
-    email = email or f"{username.lower()}@nexuspay.local"
+    email = email or f"{username.lower()}@aegispay.local"
     conn = get_connection()
     cursor = conn.cursor()
     hashed = hash_pin(pin)

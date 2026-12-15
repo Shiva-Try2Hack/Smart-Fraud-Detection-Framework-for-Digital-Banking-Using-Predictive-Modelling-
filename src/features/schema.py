@@ -1,5 +1,5 @@
 """
-Feature Schema definitions for NEXUS Pay.
+Feature Schema definitions for Aegis.
 Single source of truth used across training, batch generation, and serving.
 """
 from typing import List

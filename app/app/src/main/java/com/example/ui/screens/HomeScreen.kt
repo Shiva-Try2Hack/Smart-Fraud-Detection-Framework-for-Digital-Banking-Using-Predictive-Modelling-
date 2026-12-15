@@ -1061,7 +1061,7 @@ fun HomeScreen(
                         ProfileMenuItem(
                             icon = Icons.Default.Logout,
                             title = "Sign Out",
-                            subtitle = "Switch NEXUS PAY bank account",
+                            subtitle = "Switch Aegis bank account",
                             iconTint = GPayRed,
                             onClick = {
                                 showProfileSheet = false

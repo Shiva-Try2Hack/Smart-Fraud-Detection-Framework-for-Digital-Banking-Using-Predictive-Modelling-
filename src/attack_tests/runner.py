@@ -26,7 +26,7 @@ from src.attack_tests.test_fuzzing import run_fuzzing_and_replays
 
 def run_all_attack_tests(report_path: str = "reports/attack_report.md") -> List[Dict[str, Any]]:
     print("=" * 75)
-    print(" [NEXUS PAY] ADVERSARIAL ATTACK TEST SUITE (PHASE 6)")
+    print(" [Aegis] ADVERSARIAL ATTACK TEST SUITE (PHASE 6)")
     print(" Simulated red-team evaluation against local fraud scoring engine")
     print("=" * 75)
 
@@ -75,7 +75,7 @@ def generate_attack_report(results: List[Dict[str, Any]], out_path: str):
     now_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
 
     md = []
-    md.append("# NEXUS Pay - Adversarial Attack & Red-Team Audit Report")
+    md.append("# Aegis - Adversarial Attack & Red-Team Audit Report")
     md.append(f"**Generated:** {now_str}  \n**Scope:** Simulated Local Penetration Testing & Defense Robustness Evaluation  \n**Branch:** `phase-6-attack-tests`\n")
     md.append("---")
 

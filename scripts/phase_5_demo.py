@@ -33,7 +33,7 @@ client = TestClient(app)
 
 def run_acceptance_demo():
     print("=" * 75)
-    print(" [NEXUS PAY] PHASE 5 ACCEPTANCE DEMONSTRATION")
+    print(" [Aegis] PHASE 5 ACCEPTANCE DEMONSTRATION")
     print(" Workflow: Traffic -> Flag -> Analyst Label -> Retrain -> Shadow -> Promote")
     print("=" * 75)
 

@@ -1,5 +1,5 @@
 """
-Latency benchmarking harness for NEXUS Pay RiskScoringEngine.
+Latency benchmarking harness for Aegis RiskScoringEngine.
 Measures 10,000 single transaction scoring invocations one-by-one.
 Calculates and reports p50, p95, and p99 latency in milliseconds.
 """

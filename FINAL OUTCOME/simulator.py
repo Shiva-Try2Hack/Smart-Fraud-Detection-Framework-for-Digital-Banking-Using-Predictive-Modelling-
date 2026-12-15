@@ -1,7 +1,7 @@
-"""Aegis Risk Engine — Payment Simulation Software (CLI).
+"""Aegis — Payment Simulation Software (CLI).
 
 Simulates normal and fraudulent payment scenarios, scores them with Aegis-1,
-and stores results in nexus_final.db for inspection on the web portal.
+and stores results in aegis_final.db for inspection on the web portal.
 """
 
 from __future__ import annotations
@@ -179,7 +179,7 @@ def _ask(prompt: str, default: Any, cast: type) -> Any:
 
 
 def _interactive() -> None:
-    print("=== Aegis Risk Engine — Payment Simulator (Aegis-1) ===")
+    print("=== Aegis — Payment Simulator (Aegis-1) ===")
     while True:
         print("\nPresets: normal, ato, coerced_scam, structuring, mule_ring, custom")
         choice = input("Choose scenario [custom]: ").strip().lower() or "custom"
@@ -218,7 +218,7 @@ def _interactive() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Aegis Risk Engine Payment Simulator")
+    parser = argparse.ArgumentParser(description="Aegis Payment Simulator")
     parser.add_argument(
         "--scenario",
         choices=[*PRESETS.keys(), "batch"],

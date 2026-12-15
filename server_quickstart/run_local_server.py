@@ -29,13 +29,13 @@ from server_quickstart.local_manager import (
 )
 
 # Admin Security Config
-ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY", "nexus-secret-admin-key-2026")
+ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY", "aegis-secret-admin-key-2026")
 ALLOWED_ORIGINS = [
     origin.strip() for origin in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:8000,http://10.0.2.2:8000").split(",")
 ]
 
 app = FastAPI(
-    title="NEXUS Local Fraud Detection Server",
+    title="AEGIS Local Fraud Detection Server",
     description="Production-grade local fraud evaluation API powered by predictive models, graph analytics & MLOps lifecycle",
     version="2.0.0"
 )
@@ -170,7 +170,7 @@ class AdminLabelRequest(BaseModel):
 def health_check():
     return {
         "status": "ONLINE",
-        "service": "Nexus Pay FDS Server API",
+        "service": "Aegis FDS Server API",
         "version": "2.4.0",
         "model_loaded": True,
         "live_model_version": evaluator.version,
@@ -642,7 +642,7 @@ def admin_review_ui():
     <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Aegis Risk Engine - Fraud Review Queue</title>
+        <title>Aegis - Fraud Review Queue</title>
         <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
             h1 { color: #38bdf8; font-size: 24px; margin-bottom: 8px; }
@@ -661,12 +661,12 @@ def admin_review_ui():
         </style>
     </head>
     <body>
-        <h1>🛡️ Aegis Risk Engine Fraud Analyst Review Queue</h1>
+        <h1>🛡️ Aegis Fraud Analyst Review Queue</h1>
         <p>Real-time queue of transactions requiring compliance review & ground-truth labeling.</p>
         <div id="queue-container">Loading transactions...</div>
         <script>
             async function loadQueue() {
-                const res = await fetch('/admin/review-queue', { headers: { 'X-API-Key': 'nexus-secret-admin-key-2026' } });
+                const res = await fetch('/admin/review-queue', { headers: { 'X-API-Key': 'aegis-secret-admin-key-2026' } });
                 const data = await res.json();
                 const container = document.getElementById('queue-container');
                 if (!data.review_queue || data.review_queue.length === 0) {
@@ -696,7 +696,7 @@ def admin_review_ui():
             async function labelTx(id, isFraud) {
                 await fetch(`/admin/transactions/${id}/label`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-API-Key': 'nexus-secret-admin-key-2026' },
+                    headers: { 'Content-Type': 'application/json', 'X-API-Key': 'aegis-secret-admin-key-2026' },
                     body: JSON.stringify({ confirmed_fraud: isFraud, analyst_note: 'Analyst labeled via Web Console' })
                 });
                 alert(`Transaction ${id} labeled as ${isFraud ? 'FRAUD' : 'BENIGN'}`);
@@ -812,7 +812,7 @@ def designate_shadow_endpoint(
 if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 70)
-    print(" [*] NEXUS Local Fraud Detection Server Starting (Phase 5)...")
+    print(" [*] AEGIS Local Fraud Detection Server Starting (Phase 5)...")
     print(" [*] Listening at: http://127.0.0.1:8000")
     print(" [*] Interactive Swagger API Docs: http://127.0.0.1:8000/docs")
     print(" [*] Analyst Review UI: http://127.0.0.1:8000/admin/ui")

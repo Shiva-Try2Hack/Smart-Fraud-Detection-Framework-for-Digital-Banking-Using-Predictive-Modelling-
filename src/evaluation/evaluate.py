@@ -1,5 +1,5 @@
 """
-Evaluation and Metrics module for Fraud Detection in NEXUS Pay.
+Evaluation and Metrics module for Fraud Detection in Aegis.
 
 Calculates:
 - Precision, Recall, F1, PR-AUC, ROC-AUC

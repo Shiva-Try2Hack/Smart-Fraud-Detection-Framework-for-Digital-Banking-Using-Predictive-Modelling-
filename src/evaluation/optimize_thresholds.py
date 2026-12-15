@@ -1,5 +1,5 @@
 """
-Cost-based threshold optimization script for NEXUS Pay.
+Cost-based threshold optimization script for Aegis.
 
 Calculates the expected financial cost across candidate thresholds on validation data:
 - Cost of Missed Fraud = Amount lost to fraud

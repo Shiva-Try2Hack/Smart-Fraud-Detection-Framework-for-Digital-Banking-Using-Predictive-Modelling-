@@ -1,5 +1,5 @@
 """
-Phase 1 Unit Tests for NEXUS Pay:
+Phase 1 Unit Tests for Aegis:
 - Feature computation parity between training and inference (no skew)
 - API contract stability (FastAPI /api/payment/process backwards-compatibility)
 - SHA-256 cryptographic integrity verification (detects tampered/corrupt models)

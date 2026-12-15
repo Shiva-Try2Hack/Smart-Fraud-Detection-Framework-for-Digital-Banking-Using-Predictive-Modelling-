@@ -1,5 +1,5 @@
 """
-Model Registry Manager for NEXUS Pay:
+Model Registry Manager for Aegis:
 - Manages models/registry.json tracking model versions, metadata, status, sha256 hashes, and approvals.
 - Enforces strict transition rules: candidate -> shadow -> live -> retired.
 - Promotion to live must be an explicit command and requires a named approver.

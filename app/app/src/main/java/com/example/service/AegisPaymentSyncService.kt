@@ -23,13 +23,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * NexusPaymentSyncService
+ * AegisPaymentSyncService
  *
  * Runs background heartbeat polling when user is logged in, keeping payment listeners alive
  * even when the screen is off or app is minimized, acquiring a temporary WakeLock to wake the
  * screen and sound an instant heads-up alert whenever money is received.
  */
-class NexusPaymentSyncService : Service() {
+class AegisPaymentSyncService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private lateinit var repository: GPayRepository
@@ -37,8 +37,8 @@ class NexusPaymentSyncService : Service() {
     private var currentUpiId: String? = null
 
     companion object {
-        const val FOREGROUND_CHANNEL_ID = "nexus_gpay_sync_channel"
-        const val PAYMENT_ALERT_CHANNEL_ID = "nexus_gpay_payment_channel"
+        const val FOREGROUND_CHANNEL_ID = "aegis_gpay_sync_channel"
+        const val PAYMENT_ALERT_CHANNEL_ID = "aegis_gpay_payment_channel"
         private const val SYNC_NOTIFICATION_ID = 9001
 
         const val ACTION_START_SYNC = "com.example.action.START_PAYMENT_SYNC"
@@ -47,7 +47,7 @@ class NexusPaymentSyncService : Service() {
         const val EXTRA_INITIAL_BALANCE = "extra_initial_balance"
 
         fun start(context: Context, upiId: String, currentBalance: Double) {
-            val intent = Intent(context, NexusPaymentSyncService::class.java).apply {
+            val intent = Intent(context, AegisPaymentSyncService::class.java).apply {
                 action = ACTION_START_SYNC
                 putExtra(EXTRA_UPI_ID, upiId)
                 putExtra(EXTRA_INITIAL_BALANCE, currentBalance)
@@ -60,7 +60,7 @@ class NexusPaymentSyncService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, NexusPaymentSyncService::class.java).apply {
+            val intent = Intent(context, AegisPaymentSyncService::class.java).apply {
                 action = ACTION_STOP_SYNC
             }
             context.startService(intent)
@@ -114,8 +114,8 @@ class NexusPaymentSyncService : Service() {
         }
 
         val notification = NotificationCompat.Builder(this, FOREGROUND_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nexus_pay_notification)
-            .setContentTitle("NEXUS PAY Active")
+            .setSmallIcon(R.drawable.ic_aegis_pay_notification)
+            .setContentTitle("Aegis Active")
             .setContentText("Listening for real-time payments and transfers")
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)
@@ -141,7 +141,7 @@ class NexusPaymentSyncService : Service() {
                                 if (prevBal != null && myAccount.balance > prevBal) {
                                     val diff = myAccount.balance - prevBal
                                     val txResult = repository.fetchTransactions()
-                                    var senderName = "NEXUS PAY User"
+                                    var senderName = "Aegis User"
                                     txResult.onSuccess { txs ->
                                         val latestReceived = txs.firstOrNull {
                                             it.receiverId.equals(myUpi, ignoreCase = true)
@@ -169,7 +169,7 @@ class NexusPaymentSyncService : Service() {
         val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val wakeLock = powerManager?.newWakeLock(
             PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
-            "NexusPay:PaymentAlertWakeLock"
+            "AegisPay:PaymentAlertWakeLock"
         )
         wakeLock?.acquire(3000)
 
@@ -189,9 +189,9 @@ class NexusPaymentSyncService : Service() {
 
         val formatted = "₹${String.format("%.2f", amountDiff)}"
         val builder = NotificationCompat.Builder(this, PAYMENT_ALERT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nexus_pay_notification)
+            .setSmallIcon(R.drawable.ic_aegis_pay_notification)
             .setContentTitle("Money Received: $formatted")
-            .setContentText("Received from $senderDisplayName via NEXUS PAY")
+            .setContentText("Received from $senderDisplayName via Aegis")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

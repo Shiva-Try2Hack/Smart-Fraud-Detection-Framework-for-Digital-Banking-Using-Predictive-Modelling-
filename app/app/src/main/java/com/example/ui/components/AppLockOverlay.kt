@@ -39,7 +39,7 @@ fun AppLockOverlay(
     fun triggerBiometrics() {
         BiometricAuthHelper.authenticateDeviceLock(
             activity = activity,
-            title = "Unlock NEXUS PAY",
+            title = "Unlock Aegis",
             subtitle = "Verify device screen lock or fingerprint to resume",
             onSuccess = {
                 onUnlocked()
@@ -67,15 +67,15 @@ fun AppLockOverlay(
             verticalArrangement = Arrangement.Center
         ) {
             androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(id = R.drawable.nexus_pay_logo_white),
-                contentDescription = "Nexus Pay",
+                painter = androidx.compose.ui.res.painterResource(id = R.drawable.aegis_pay_logo_white),
+                contentDescription = "Aegis",
                 modifier = Modifier.size(76.dp)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "NEXUS PAY Locked",
+                text = "Aegis Locked",
                 color = Color.White,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold

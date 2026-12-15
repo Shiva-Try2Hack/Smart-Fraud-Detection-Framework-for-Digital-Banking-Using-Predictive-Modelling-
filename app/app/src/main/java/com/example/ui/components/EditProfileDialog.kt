@@ -25,7 +25,7 @@ import com.example.domain.model.UserAccount
 import com.example.ui.theme.*
 
 val PROFILE_AVATAR_COLORS = listOf(
-    Color(0xFF1A73E8), // Google/Nexus Blue
+    Color(0xFF1A73E8), // Google/Aegis Blue
     Color(0xFF1E8E3E), // Green
     Color(0xFF9334E6), // Deep Purple
     Color(0xFFE8710A), // Warm Orange

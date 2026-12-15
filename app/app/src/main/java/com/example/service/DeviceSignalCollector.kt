@@ -10,7 +10,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Privacy-First Device and Telemetry Signal Collector for NEXUS Pay.
+ * Privacy-First Device and Telemetry Signal Collector for Aegis.
  *
  * Privacy Guarantees:
  * - device_id: Pseudorandom UUID generated per-install stored in SharedPreferences (NEVER hardware IMEI/MAC).
@@ -24,7 +24,7 @@ import java.util.UUID
  */
 object DeviceSignalCollector {
 
-    private const val PREFS_NAME = "nexus_device_signals"
+    private const val PREFS_NAME = "aegis_device_signals"
     private const val KEY_PSEUDO_DEVICE_ID = "pseudo_device_id"
 
     private val KNOWN_REMOTE_ACCESS_PACKAGES = listOf(

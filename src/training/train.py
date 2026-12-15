@@ -43,7 +43,7 @@ def get_git_commit_hash() -> str:
 
 def run_phase_1(config_path: str = "config/training_config.yaml"):
     print("=" * 70)
-    print("[NEXUS PAY] PHASE 1: EVALUATION & MODEL REBUILD")
+    print("[Aegis] PHASE 1: EVALUATION & MODEL REBUILD")
     print("=" * 70)
 
     with open(config_path, "r") as f:

@@ -20,7 +20,7 @@ debug.keystore
 # Internal Server Runner scripts, databases & binaries (Host-side only)
 cloudflared.exe
 server_endpoint.txt
-start_nexus_247_server.bat
+start_aegis_247_server.bat
 run_server.py
 server_ui.py
 admin_monitor.py

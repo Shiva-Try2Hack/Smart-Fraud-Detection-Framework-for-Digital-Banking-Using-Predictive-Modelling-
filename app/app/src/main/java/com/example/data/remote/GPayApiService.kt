@@ -13,7 +13,7 @@ import retrofit2.http.Url
 
 /**
  * Retrofit2 Contract matching the FastAPI / SQLite Bank Server specification:
- * - GET / (Health-check returning { "service": "Nexus Pay FDS Server API", "status": "online", "version": "2.4.0" })
+ * - GET / (Health-check returning { "service": "Aegis FDS Server API", "status": "online", "version": "2.4.0" })
  * - POST /api/auth/login
  * - POST /api/auth/register
  * - POST /api/auth/verify-pin

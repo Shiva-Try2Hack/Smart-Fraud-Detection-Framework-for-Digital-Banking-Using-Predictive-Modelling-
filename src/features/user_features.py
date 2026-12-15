@@ -1,5 +1,5 @@
 """
-User Behavior and Velocity feature calculation engine for NEXUS Pay.
+User Behavior and Velocity feature calculation engine for Aegis.
 
 Computes point-in-time features strictly using historical transactions executed
 prior to the transaction timestamp (no look-ahead leakage).

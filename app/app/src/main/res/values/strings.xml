@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NEXUS PAY</string>
+    <string name="app_name">Aegis</string>
     <string name="search_hint">Pay friends and merchants</string>
     <string name="connected_to_bank_server">Connected to Bank Server</string>
     <string name="server_offline">Offline — Tap to configure server</string>

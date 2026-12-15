@@ -142,9 +142,9 @@ class MainActivity : FragmentActivity() {
     fun showPaymentReceivedNotification(amount: String, senderName: String) {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val builder = NotificationCompat.Builder(this, PAYMENT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_nexus_pay_notification)
+            .setSmallIcon(R.drawable.ic_aegis_pay_notification)
             .setContentTitle("Money Received: $amount")
-            .setContentText("Received from $senderName via NEXUS PAY")
+            .setContentText("Received from $senderName via Aegis")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
 
@@ -161,7 +161,7 @@ class MainActivity : FragmentActivity() {
     }
 
     companion object {
-        const val PAYMENT_CHANNEL_ID = "nexus_gpay_payment_channel"
+        const val PAYMENT_CHANNEL_ID = "aegis_gpay_payment_channel"
     }
 }
 
@@ -213,7 +213,7 @@ fun GPayAppRoot(
                 val senderAccount = recentReceivedTx?.let { rx ->
                     state.accounts.firstOrNull { it.upiId.equals(rx.senderId, ignoreCase = true) }
                 }
-                val senderDisplayName = senderAccount?.fullName ?: recentReceivedTx?.senderId ?: "NEXUS PAY User"
+                val senderDisplayName = senderAccount?.fullName ?: recentReceivedTx?.senderId ?: "Aegis User"
                 activity.showPaymentReceivedNotification(
                     amount = formattedDiff,
                     senderName = senderDisplayName
@@ -386,7 +386,7 @@ fun GPayAppRoot(
                             onBiometricPromptRequest = { onVerified ->
                                 BiometricAuthHelper.authenticate(
                                     activity = activity,
-                                    title = "NEXUS PAY Biometric Sign-In",
+                                    title = "Aegis Biometric Sign-In",
                                     subtitle = "Verify your identity to access your bank account",
                                     onSuccess = onVerified,
                                     onErrorOrFallback = { msg ->
@@ -564,7 +564,7 @@ fun GPayAppRoot(
                                 onBiometricRequest = { onVerified ->
                                     BiometricAuthHelper.authenticate(
                                         activity = activity,
-                                        title = "Verify NEXUS PAY Payment",
+                                        title = "Verify Aegis Payment",
                                         subtitle = "Confirm high-value transfer to ${draft.recipientName}",
                                         onSuccess = onVerified,
                                         onErrorOrFallback = { msg ->
@@ -677,7 +677,7 @@ fun GPayAppRoot(
 
             // Essential App Settings Dialog
             if (isSettingsDialogOpen) {
-                com.example.ui.components.NexusSettingsDialog(
+                com.example.ui.components.AegisSettingsDialog(
                     isDarkMode = isDarkMode,
                     onToggleDarkMode = onToggleDarkMode,
                     serverUrl = state.serverUrl,

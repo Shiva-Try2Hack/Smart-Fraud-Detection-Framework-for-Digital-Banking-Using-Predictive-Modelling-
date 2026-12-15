@@ -101,15 +101,15 @@ fun GooglePayLogoHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        val logoRes = if (isDarkBackground) R.drawable.nexus_pay_logo_white else R.drawable.nexus_pay_logo_dark
+        val logoRes = if (isDarkBackground) R.drawable.aegis_pay_logo_white else R.drawable.aegis_pay_logo_dark
         androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(id = logoRes),
-            contentDescription = "NEXUS PAY Logo",
+            contentDescription = "Aegis Logo",
             modifier = Modifier.size(logoSize)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "NEXUS PAY",
+            text = "Aegis",
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Bold,
                 color = if (isDarkBackground) Color.White else GPayPrimaryText,
@@ -172,7 +172,7 @@ fun GPayHorizonBanner(
 
             drawRect(brush = bgGradient)
 
-            // Dynamic futuristic Nexus energy curves
+            // Dynamic futuristic Aegis energy curves
             val glowColor = if (isDarkMode) Color(0xFF1A73E8).copy(alpha = 0.25f) else Color(0xFF4285F4).copy(alpha = 0.12f)
             drawCircle(
                 color = glowColor,
@@ -198,7 +198,7 @@ fun GPayHorizonBanner(
             )
         }
 
-        // Overlay with NEXUS PAY Watermark / Emblem
+        // Overlay with Aegis Watermark / Emblem
         Row(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
@@ -207,9 +207,9 @@ fun GPayHorizonBanner(
         ) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(
-                    id = if (isDarkMode) R.drawable.nexus_pay_logo_white else R.drawable.nexus_pay_logo_accent
+                    id = if (isDarkMode) R.drawable.aegis_pay_logo_white else R.drawable.aegis_pay_logo_accent
                 ),
-                contentDescription = "NEXUS PAY Logo",
+                contentDescription = "Aegis Logo",
                 alpha = if (isDarkMode) 0.65f else 0.85f,
                 modifier = Modifier
                     .size(68.dp)
@@ -436,7 +436,7 @@ fun ServerConfigDialog(
                             )
                         )
                         Text(
-                            text = "Nexus Pay FDS Server API (Port 8000)",
+                            text = "Aegis FDS Server API (Port 8000)",
                             style = MaterialTheme.typography.labelSmall.copy(color = GPaySecondaryText)
                         )
                     }
@@ -662,7 +662,7 @@ fun MyUpiQrDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Scan with any NEXUS PAY / BHIM UPI app",
+                        text = "Scan with any Aegis / BHIM UPI app",
                         style = MaterialTheme.typography.bodySmall.copy(color = GPaySecondaryText)
                     )
                 }
@@ -696,7 +696,7 @@ fun MyUpiQrDialog(
                                 type = "text/plain"
                                 putExtra(
                                     Intent.EXTRA_TEXT,
-                                    "Pay ${user.fullName} on NEXUS PAY\nUPI ID: ${user.upiId}\nQR Link: $upiUri"
+                                    "Pay ${user.fullName} on Aegis\nUPI ID: ${user.upiId}\nQR Link: $upiUri"
                                 )
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Share UPI QR"))

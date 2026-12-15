@@ -1,4 +1,4 @@
-name: Build Nexus Pay Android APK & Release
+name: Build Aegis Android APK & Release
 
 on:
   push:
@@ -40,7 +40,7 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-pay-app-debug
+          name: aegis-pay-app-debug
           path: app/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create GitHub Release
@@ -48,11 +48,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: app/app/build/outputs/apk/debug/app-debug.apk
-          name: Nexus Pay Mobile App ${{ github.ref_name }}
+          name: Aegis Mobile App ${{ github.ref_name }}
           body: |
-            ## 📱 Nexus Pay Mobile Client (Real-Time AI Fraud Prevention)
+            ## 📱 Aegis Mobile Client (Real-Time AI Fraud Prevention)
             
-            Welcome to the official release of **Nexus Pay Mobile Client**!
+            Welcome to the official release of **Aegis Mobile Client**!
             
             ### ✨ What's Included:
             - **Live Fraud Prevention Engine**: Seamlessly evaluates transactions against our Dual-Engine ML model (Random Forest & Isolation Forest) in under 15ms.

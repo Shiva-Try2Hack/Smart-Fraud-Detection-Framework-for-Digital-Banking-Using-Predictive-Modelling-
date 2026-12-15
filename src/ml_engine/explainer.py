@@ -1,5 +1,5 @@
 """
-SHAP-based Explainability engine for NEXUS Pay.
+SHAP-based Explainability engine for Aegis.
 Computes TreeExplainer SHAP values and translates top features into
 plain-English reasons for FLAGGED or BLOCKED alerts.
 """

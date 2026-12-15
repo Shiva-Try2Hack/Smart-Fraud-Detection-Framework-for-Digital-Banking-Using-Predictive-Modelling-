@@ -1,5 +1,5 @@
 """
-Smart Multi-Layer Decision Engine for NEXUS Pay.
+Smart Multi-Layer Decision Engine for Aegis.
 
 Combines:
 1. Deterministic rules & graded limits (balance checks, new payee 24h limits, graded 70%/85%/95% drains)
@@ -112,7 +112,24 @@ class DecisionLayer:
                 "severity": "HIGH"
             })
 
+        # 6. High Velocity Burst Frequency (e.g. 5 transfers in rapid succession)
+        txn_1m = float(user_behavior.get("txn_count_1min", 0.0))
+        txn_1h = float(user_behavior.get("txn_count_1h", 0.0))
+        if txn_1m >= 3.0:
+            reasons.append({
+                "code": "RAPID_VELOCITY_BURST",
+                "message": f"Velocity Anomaly: Extreme frequency detected ({int(txn_1m)} rapid transactions within 60 seconds)",
+                "severity": "HIGH"
+            })
+        elif txn_1h >= 5.0 and float(user_behavior.get("amount_sum_1h", 0.0)) >= 5000.0:
+            reasons.append({
+                "code": "HIGH_HOURLY_VELOCITY",
+                "message": f"Velocity Burst: Elevated hourly transaction velocity ({int(txn_1h)} transactions in 1 hour)",
+                "severity": "HIGH"
+            })
+
         # --- Phase 4 Device Signals Evaluation ---
+
         device_sig = payload.get("device_signals", {}) or {}
         if device_sig.get("remote_access_app_detected"):
             reasons.append({

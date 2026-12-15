@@ -46,7 +46,7 @@ data class ServerHealthInfo(
 class GPayRepository(private val context: Context) {
 
     companion object {
-        const val DEFAULT_SERVER_URL = "https://nexus-gateway.trycloudflare.com"
+        const val DEFAULT_SERVER_URL = "https://aegis-gateway.trycloudflare.com"
         const val EMULATOR_SERVER_URL = "http://10.0.2.2:8000"
         const val LOCALHOST_SERVER_URL = "http://127.0.0.1:8000"
         const val DEFAULT_PORT = 8000
@@ -226,7 +226,7 @@ class GPayRepository(private val context: Context) {
 
     /**
      * Smart Ping / Health-Check Routine with Automatic Dual Network Fallback:
-     * 1. Hits `GET /` on the active/requested server URL (`{ "service": "Nexus Pay FDS Server API", "status": "online", "version": "2.4.0" }`).
+     * 1. Hits `GET /` on the active/requested server URL (`{ "service": "Aegis FDS Server API", "status": "online", "version": "2.4.0" }`).
      * 2. If unreachable and `allowAutoFallback == true`, automatically tests:
      *    - `http://10.0.2.2:8000` (Android Emulator host loopback)
      *    - `http://192.168.29.40:8000` (Physical device Wi-Fi LAN default)
@@ -288,8 +288,8 @@ class GPayRepository(private val context: Context) {
                 if (response.code == 200) {
                     val bodyStr = response.body?.string().orEmpty()
                     val json = runCatching { JSONObject(bodyStr) }.getOrNull()
-                    val service = json?.optString("service")?.ifBlank { "Nexus Pay FDS Server API" }
-                        ?: "Nexus Pay FDS Server API"
+                    val service = json?.optString("service")?.ifBlank { "Aegis FDS Server API" }
+                        ?: "Aegis FDS Server API"
                     val status = json?.optString("status")?.ifBlank { "online" } ?: "online"
                     val version = json?.optString("version")?.ifBlank { "2.4.0" } ?: "2.4.0"
 
@@ -314,7 +314,7 @@ class GPayRepository(private val context: Context) {
                     return Result.success(
                         ServerHealthInfo(
                             verifiedUrl = cleanBase,
-                            serviceName = "Nexus Pay FDS Server API",
+                            serviceName = "Aegis FDS Server API",
                             status = "online",
                             version = "2.4.0"
                         )
