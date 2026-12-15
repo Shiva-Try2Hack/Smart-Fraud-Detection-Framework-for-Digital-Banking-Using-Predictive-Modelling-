@@ -1,6 +1,6 @@
-# Aegis Risk Engine — Smart Fraud Detection Framework (Aegis-3)
+# Aegis — Smart Fraud Detection Framework (Aegis-3)
 
-**Aegis Risk Engine** is an explainable, real-time fraud and anti-money-laundering (AML) detection framework for digital banking powered by the **Aegis-3** 5-layer scoring engine.
+**Aegis** is an explainable, real-time fraud and anti-money-laundering (AML) detection framework for digital banking powered by the **Aegis-3** 5-layer scoring engine.
 
 🌐 **Live Web Portal (GitHub Pages):** `https://shiva-try2hack.github.io/Smart-Fraud-Detection-Framework-for-Digital-Banking-Using-Predictive-Modelling-/`
 
@@ -53,7 +53,7 @@ flowchart TD
 
 ## Repository Structure
 
-- `index.html` — Standalone interactive Aegis Risk Engine web portal (deployed on GitHub Pages)
+- `index.html` — Standalone interactive Aegis web portal (deployed on GitHub Pages)
 - `FINAL OUTCOME/aegis_model.py` — Aegis-3 5-layer fraud & AML scoring engine
 - `FINAL OUTCOME/db.py` — SQLite persistence (`aegis_risk.db`) & PBKDF2-SHA256 auth
 - `FINAL OUTCOME/simulator.py` & `FINAL OUTCOME/simulator_ui.py` — Desktop payment & attack simulator (Tkinter)
